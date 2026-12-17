@@ -47,6 +47,7 @@ Full detail in [docs/api-contract.md](docs/api-contract.md); key points:
 - Backlog work (creating/refining/breaking down tickets) goes through the `backlog-assistant` skill, which must never implement code; it only writes ticket files in `.backlog/`.
 - Transcripts: drop files in `transcripts/in/` and use the `process-transcripts` skill.
 - Deployment: the GitHub Pages workflow publishes `index.html` when it changes on `main`. The single HTML file must work when served statically (no server-side rewrites; if room IDs go in the URL, use a query param or hash).
-- Branches and PRs: use the `create-pull-request` skill. Branch names must be `feature/CAA-{number}` (sequential numbers), and every PR needs a short description of what changed and why.
-- Don't commit or push unless asked. Don't commit secrets.
+- Before making any change, including documentation or deployment changes, check out a `feature/CAA-{number}` branch for the work. Use sequential numbers and follow the `create-pull-request` skill when opening a PR.
+- Never commit or push directly to `main`. PRs into `main` must describe what changed and why. Never merge a PR on the user's behalf or enable auto-merge; leave merging to a human reviewer.
+- Don't commit, push or open a PR unless asked. Don't commit secrets.
 - Keep [README.md](README.md) consistent with this file when structure or conventions change.

@@ -41,5 +41,6 @@ Changes to [index.html](index.html) on `main` deploy via the [GitHub Pages workf
 
 ## How we work
 
+- Check out a `feature/CAA-{number}` branch before making any change. Never commit or push directly to `main`; submit changes through a pull request and leave merging to a human reviewer. Do not enable auto-merge.
 - Build the entire application as a single HTML file containing all HTML, CSS, and JavaScript.
 - Do not use frameworks (such as React), build systems, bundlers, or preprocessors — use plain HTML, CSS, and vanilla JavaScript only.
