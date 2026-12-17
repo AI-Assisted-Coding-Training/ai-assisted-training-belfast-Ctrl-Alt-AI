@@ -32,7 +32,9 @@ Preflight check: Copilot Chat must reply to `Hello`.
 
 ## Deployment
 
-The application is built as a static site and deployed to GitHub Pages.
+The [Coming Soon page](index.html) can be opened locally in a browser. Changes to the page on `main` deploy via the [GitHub Pages workflow](.github/workflows/pages.yml).
+
+[View the live site](https://ai-assisted-coding-training.github.io/ai-assisted-training-belfast-Ctrl-Alt-AI/).
 
 ## How we work
 

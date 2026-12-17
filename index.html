@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#130d20">
+  <meta name="description" content="Planning Poker is coming soon. A better way for agile teams to estimate together.">
+  <title>Coming Soon | Planning Poker</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      background: #130d20;
+      color: #fff3e1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 50% 90%, #472044, transparent 70%);
+    }
+
+    .marquee {
+      width: min(100% - 2rem, 68rem);
+      min-height: calc(100svh - 2rem);
+      margin: 1rem auto;
+      border: 1px solid #ae6e57;
+      border-radius: 2rem;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .hero {
+      align-self: center;
+      padding: clamp(2.5rem, 8vh, 6rem) 1rem 2rem;
+    }
+
+    .brand, .location {
+      margin: 0;
+      font: 700 0.75rem/1.5 system-ui, sans-serif;
+      letter-spacing: 0.27em;
+      text-transform: uppercase;
+      color: #ffc98b;
+    }
+
+    .star {
+      display: block;
+      width: 3rem;
+      height: 3rem;
+      margin: 1.25rem auto 0.75rem;
+      color: #ffc98b;
+    }
+
+    h1 {
+      margin: 0;
+      font: 700 clamp(3rem, 11vw, 8.5rem)/0.88 Georgia, serif;
+      letter-spacing: -0.07em;
+      text-transform: uppercase;
+    }
+
+    h1 span {
+      display: block;
+      color: #ff91ba;
+      text-shadow: 0 0 0.45em #fa45875c;
+    }
+
+    .description {
+      max-width: 32ch;
+      margin: 1.5rem auto 0;
+      color: #f0d7e3;
+      font-size: clamp(1rem, 2.6vw, 1.2rem);
+      line-height: 1.6;
+    }
+
+    footer {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      align-items: end;
+      min-height: clamp(7rem, 19vw, 12rem);
+      isolation: isolate;
+      padding: 1rem;
+    }
+
+    .skyline {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <main class="marquee">
+    <div class="hero">
+      <p class="brand">Planning Poker</p>
+      <svg class="star" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
+        <path d="M24 0 29 19 48 24 29 29 24 48 19 29 0 24 19 19Z"/>
+      </svg>
+      <h1>Coming <span>Soon</span></h1>
+      <p class="description">A better way for agile teams to estimate together. Vote privately, then reveal your cards at the same time.</p>
+    </div>
+    <footer>
+      <svg class="skyline" viewBox="0 0 960 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <path fill="#20132b" stroke="#ad6384" stroke-width="2"
+          d="M-20 126H48V102H88V122H132L205 48 278 122H322V108H366V83H401V107H440V81H466V63H476V24H483V63H494V81H520V110H556V91H599V123H641V105H681V81H724V110H770V93H814V120H861V101H908V126H980V181H-20Z"/>
+        <path fill="none" stroke="#ffc98b" stroke-opacity=".65"
+          d="M205 48V29M205 24V15M478 19V11M699 73V63M692 68H706M309 78V67M303 73H315"/>
+      </svg>
+      <p class="location">Las Vegas, Nevada</p>
+    </footer>
+  </main>
+</body>
+</html>
