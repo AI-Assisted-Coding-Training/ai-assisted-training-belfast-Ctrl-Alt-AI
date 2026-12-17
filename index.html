@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Planning Poker is coming soon. Estimate together, vote privately and reveal your team's cards at the same time.">
-  <title>Planning Poker | Coming Soon</title>
+  <meta name="description" content="Start a Planning Poker session and invite your team with a room link.">
+  <title>Planning Poker</title>
   <style>
     :root {
       font-family: system-ui, sans-serif;
@@ -119,6 +119,44 @@
       line-height: 1.65;
     }
 
+    form, #room-panel { margin-top: 1.5rem; }
+
+    fieldset {
+      display: grid;
+      gap: .65rem;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    input, button {
+      font: inherit;
+      padding: .65rem .8rem;
+      border: 1px solid var(--line);
+      border-radius: .45rem;
+    }
+
+    input {
+      width: 100%;
+      color: inherit;
+      background: #160e22;
+    }
+
+    button {
+      justify-self: start;
+      color: #100b18;
+      background: var(--gold);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .6; cursor: wait; }
+    a { color: var(--gold); }
+    #join-error { color: var(--pink); }
+    #room-panel { overflow-wrap: anywhere; }
+    #invite-link { margin-block: .4rem; }
+
     .art {
       display: block;
       width: 100%;
@@ -145,9 +183,33 @@
 
   <main>
     <section aria-labelledby="headline">
-      <p class="status label">Coming soon</p>
+      <p class="status label">Planning Poker</p>
       <h1 id="headline">A better hand <em>for planning.</em></h1>
-      <p class="intro">Bring your team to the table. Vote privately, flip your cards together, and agree on an estimate.</p>
+      <p class="intro" id="session-intro">Start a room and share its link to bring your team to the table.</p>
+
+      <form id="session-form">
+        <fieldset id="session-fields">
+          <label for="display-name">Display name</label>
+          <input id="display-name" autocomplete="nickname" required>
+          <label for="participant-role">Your role (visible only to you)</label>
+          <input id="participant-role" required>
+          <button id="join-button" type="submit">Start session</button>
+        </fieldset>
+      </form>
+      <p id="connection-status" role="status"></p>
+      <p id="join-error" role="alert"></p>
+      <a id="start-over" hidden>Start a new session</a>
+
+      <section id="room-panel" aria-labelledby="room-heading" hidden>
+        <h2 id="room-heading" tabindex="-1">Session room</h2>
+        <label for="invite-link">Share this room link</label>
+        <input id="invite-link" readonly>
+        <button id="copy-link" type="button">Copy link</button>
+        <p id="copy-status" role="status"></p>
+        <p>Your role: <strong id="own-role"></strong></p>
+        <h3 id="participants-heading">Participants</h3>
+        <ul id="participants" aria-labelledby="participants-heading" aria-live="polite"></ul>
+      </section>
     </section>
 
     <svg class="art" viewBox="0 0 600 490" width="600" height="490" aria-hidden="true" focusable="false">
@@ -223,5 +285,155 @@
     <span>Built for agile teams</span>
     <span class="footer-accent">Las Vegas glow <span aria-hidden="true">&middot;</span> AI aesthetic</span>
   </footer>
+  <script>
+    const form = document.querySelector('#session-form');
+    const fields = document.querySelector('#session-fields');
+    const nameInput = document.querySelector('#display-name');
+    const roleInput = document.querySelector('#participant-role');
+    const joinButton = document.querySelector('#join-button');
+    const status = document.querySelector('#connection-status');
+    const joinError = document.querySelector('#join-error');
+    const roomPanel = document.querySelector('#room-panel');
+    const roomHeading = document.querySelector('#room-heading');
+    const inviteLink = document.querySelector('#invite-link');
+    const ownRole = document.querySelector('#own-role');
+    const participants = document.querySelector('#participants');
+    const copyStatus = document.querySelector('#copy-status');
+    const startUrl = new URL(window.location.href);
+    const roomParams = startUrl.searchParams.getAll('room');
+    let roomId = roomParams[0];
+    startUrl.search = '';
+    startUrl.hash = '';
+
+    if (roomParams.length) {
+      if (roomParams.length !== 1 || roomId.length > 128 || !/^[a-z0-9]{4,32}(-[a-z0-9]{4,32})*$/.test(roomId)) {
+        form.hidden = true;
+        joinError.textContent = 'This room link is invalid. Ask for a new link or start your own session.';
+        const startOver = document.querySelector('#start-over');
+        startOver.href = startUrl.href;
+        startOver.hidden = false;
+      } else {
+        document.querySelector('#session-intro').textContent = 'Enter your name and role to join the shared room.';
+        joinButton.textContent = 'Join session';
+      }
+    }
+
+    for (const input of [nameInput, roleInput]) {
+      input.addEventListener('input', () => input.setCustomValidity(''));
+    }
+
+    document.querySelector('#copy-link').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(inviteLink.value);
+        copyStatus.textContent = 'Room link copied.';
+      } catch {
+        inviteLink.select();
+        copyStatus.textContent = 'Could not copy automatically. Copy the selected link to share it.';
+      }
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (fields.disabled) return;
+
+      joinError.textContent = '';
+      const name = nameInput.value.trim();
+      const role = roleInput.value.trim();
+      nameInput.setCustomValidity(!name ? 'Enter your display name.' :
+        name.length > 32 ? 'Use 32 characters or fewer for your display name.' : '');
+      roleInput.setCustomValidity(role ? '' : 'Enter your role.');
+      if (!form.reportValidity()) return;
+
+      if (!roomId) {
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        roomId = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+      }
+
+      const endpoint = new URL('wss://planning-poker-backend-ymq7.onrender.com/ws');
+      endpoint.search = new URLSearchParams({ room: roomId, name });
+
+      fields.disabled = true;
+      status.textContent = 'Connecting to the room…';
+      let socket;
+      let timeout;
+      let userId;
+      let joined = false;
+      let failed = false;
+
+      function fail(message) {
+        if (failed) return;
+        failed = true;
+        clearTimeout(timeout);
+        socket?.close();
+        status.textContent = '';
+        roomPanel.hidden = true;
+        form.hidden = false;
+        fields.disabled = false;
+        joinButton.textContent = 'Try again';
+        joinError.textContent = message;
+        joinButton.focus();
+      }
+
+      const connectionError = 'Could not connect to the room. Check your connection and try again. The room may be full or the service temporarily unavailable.';
+      try {
+        socket = new WebSocket(endpoint);
+      } catch {
+        fail(connectionError);
+        return;
+      }
+
+      timeout = setTimeout(() => fail('The room took too long to respond. Try again.'), 60000);
+      socket.addEventListener('error', () => {
+        if (!joined) fail(connectionError);
+      });
+      socket.addEventListener('close', () => fail(joined ?
+        'You were disconnected from the room. Try again to rejoin.' : connectionError));
+      socket.addEventListener('message', ({ data }) => {
+        if (failed) return;
+        let message;
+        try {
+          message = JSON.parse(data);
+        } catch {
+          fail('The room service sent an unreadable response. Try again.');
+          return;
+        }
+
+        if (message?.type === 'error' && typeof message.message === 'string') {
+          fail(`${message.message}. Try again.`);
+        } else if (message?.type === 'welcome' && typeof message.userId === 'string') {
+          userId = message.userId;
+        } else if (message?.type === 'state') {
+          const { users, hostId } = message;
+          if (!userId || typeof hostId !== 'string' || !Array.isArray(users) ||
+              !users.every((user) => typeof user?.id === 'string' && typeof user.name === 'string') ||
+              !users.some((user) => user.id === userId)) {
+            fail('The room service did not confirm your place in the room. Try again.');
+            return;
+          }
+
+          participants.replaceChildren(...users.map((user) => {
+            const item = document.createElement('li');
+            const labels = [user.id === userId ? 'you' : '', user.id === hostId ? 'host' : ''].filter(Boolean);
+            item.textContent = labels.length ? `${user.name} (${labels.join(', ')})` : user.name;
+            return item;
+          }));
+
+          if (!joined) {
+            joined = true;
+            clearTimeout(timeout);
+            const shareUrl = new URL(startUrl);
+            shareUrl.searchParams.set('room', roomId);
+            inviteLink.value = shareUrl.href;
+            copyStatus.textContent = '';
+            ownRole.textContent = role;
+            form.hidden = true;
+            roomPanel.hidden = false;
+            status.textContent = '';
+            roomHeading.focus();
+          }
+        }
+      });
+    });
+  </script>
 </body>
 </html>
