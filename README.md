@@ -4,8 +4,8 @@ A web application for agile estimation. Team members join a shared room, vote pr
 
 ## Overview
 
-- **Frontend** — this repository. The static coming-soon page is published on GitHub Pages.
-- **Backend** — an existing service, maintained separately. The coming-soon page does not connect to it. The eventual app will use the [WebSocket API contract](docs/api-contract.md).
+- **Frontend** — a static page for starting, sharing and joining live Planning Poker rooms.
+- **Backend** — an existing service, maintained separately. The page uses the [WebSocket API contract](docs/api-contract.md) for room membership.
 - **Scope** — features, UI and behaviour are defined in the project backlog. Epics, stories and acceptance criteria are the source of truth for what the application does.
 
 ## Prerequisites
@@ -22,20 +22,22 @@ Preflight check: Copilot Chat must reply to `Hello`.
 2. Open it in VS Code.
 3. Open Copilot Chat and start working with the agent.
 
-To preview the coming-soon page, open [index.html](index.html) directly in a modern browser. No build, dependencies or backend connection are needed.
+To preview the page, open [index.html](index.html) in a modern browser. There is no build or dependency install. Joining a room requires a connection to the live room service.
+
+To invite others, open the hosted page, enter a display name and role, then select **Start session** and share the room link. Teammates open that link and select **Join session** after entering their own details. Everyone in the room sees the participant names, but each entered role stays in that participant's tab and grants no host permissions. Rooms are discarded when everyone leaves.
 
 ## Project structure
 
 | Path | Contents |
 |---|---|
-| `index.html` | Standalone coming-soon page with inline styles and artwork |
+| `index.html` | Standalone room page with inline styles, artwork and WebSocket client |
 | `docs/` | Project documentation, including the [API contract](docs/api-contract.md) |
 | `.agents/skills/` | Agent skills |
 | `AGENTS.md` | Instructions for AI agents working in this repository |
 
 ## Deployment
 
-[View the live coming-soon page](https://ai-assisted-coding-training.github.io/ai-assisted-training-belfast-Ctrl-Alt-AI/).
+[View the live page](https://ai-assisted-coding-training.github.io/ai-assisted-training-belfast-Ctrl-Alt-AI/).
 
 Changes to [index.html](index.html) on `main` deploy via the [GitHub Pages workflow](.github/workflows/pages.yml).
 
