@@ -39,7 +39,7 @@ To invite others, open the hosted page, enter a display name and role, then sele
 
 [View the live page](https://ai-assisted-coding-training.github.io/ai-assisted-training-belfast-Ctrl-Alt-AI/).
 
-Changes to [index.html](index.html) on `main` deploy via the [GitHub Pages workflow](.github/workflows/pages.yml).
+Every push to `main` deploys [index.html](index.html) via the [GitHub Pages workflow](.github/workflows/pages.yml).
 
 ## How we work
 

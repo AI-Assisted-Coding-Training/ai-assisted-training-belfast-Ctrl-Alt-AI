@@ -47,7 +47,7 @@ Full detail in [docs/api-contract.md](docs/api-contract.md); key points:
 - Use the `gh` CLI for GitHub operations (issues, PRs, projects).
 - Backlog work (creating/refining/breaking down tickets) goes through the `backlog-assistant` skill, which must never implement code; it only writes ticket files in `.backlog/`.
 - Transcripts: drop files in `transcripts/in/` and use the `process-transcripts` skill.
-- Deployment: the GitHub Pages workflow publishes `index.html` when it changes on `main`. The single HTML file must work when served statically (no server-side rewrites; if room IDs go in the URL, use a query param or hash).
+- Deployment: the GitHub Pages workflow publishes `index.html` on every push to `main` (and on manual dispatch). It uses separate `build` and `deploy` jobs; the deploy job waits until the `github-pages` artifact is visible before deploying, because the artifacts API can briefly lag behind the upload. The single HTML file must work when served statically (no server-side rewrites; if room IDs go in the URL, use a query param or hash).
 - Before making any change, including documentation or deployment changes, check out a `feature/CAA-{number}` branch for the work. Use sequential numbers and follow the `create-pull-request` skill when opening a PR.
 - Never commit or push directly to `main`. PRs into `main` must describe what changed and why. Never merge a PR on the user's behalf or enable auto-merge; leave merging to a human reviewer.
 - Don't commit, push or open a PR unless asked. Don't commit secrets.
