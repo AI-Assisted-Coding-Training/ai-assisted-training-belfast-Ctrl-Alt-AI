@@ -3,12 +3,10 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
-    paths:
-      - index.html
-      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -18,11 +16,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
@@ -33,5 +28,30 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # The artifacts API can briefly lag behind a finished upload, which makes
+      # deploy-pages fail with "No artifacts named github-pages were found".
+      - name: Wait for the Pages artifact to be visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 12); do
+            count=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?name=github-pages" --jq '.total_count')
+            if [ "${count:-0}" -gt 0 ]; then
+              echo "Artifact is visible after ${attempt} attempt(s)."
+              exit 0
+            fi
+            echo "Artifact not visible yet (attempt ${attempt}); retrying in 5s..."
+            sleep 5
+          done
+          echo "::error::The github-pages artifact did not become visible within 60 seconds."
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@v4
