@@ -6,7 +6,7 @@
 
 Planning Poker: a web app for agile estimation. Team members join a shared room, vote privately, reveal votes together and agree an estimate.
 
-- **Frontend** — this repository. A static site deployed to GitHub Pages. Currently no application code exists yet; only docs, skills and config.
+- **Frontend** — this repository. The standalone coming-soon page is published on GitHub Pages; the application is not implemented yet.
 - **Backend** — separate, existing service. Do not modify or reimplement it. Talk to it only via WebSocket as defined in [docs/api-contract.md](docs/api-contract.md) (read it before any networking work).
 - **Scope** — Epics, stories and acceptance criteria in the GitHub Project backlog are the source of truth for features, UI and behaviour. Don't invent scope.
 
@@ -33,6 +33,8 @@ Full detail in [docs/api-contract.md](docs/api-contract.md); key points:
 
 | Path | Contents |
 |---|---|
+| `index.html` | Standalone coming-soon page with inline styles and artwork; no backend connection |
+| `.github/workflows/pages.yml` | GitHub Actions workflow for publishing the static page |
 | `docs/` | Project docs, incl. the API contract |
 | `.agents/skills/` | Project agent skills: `backlog-assistant` (epics/stories ↔ GitHub Issues/Project via `gh`), `grilling` (stress-test plans), `process-transcripts` (summarise transcripts), `create-pull-request` (branch/PR creation) |
 | `.backlog/` | Local ticket Markdown files (git-ignored except `config.json`, which holds project name, organisation and project number) |
@@ -44,7 +46,7 @@ Full detail in [docs/api-contract.md](docs/api-contract.md); key points:
 - Use the `gh` CLI for GitHub operations (issues, PRs, projects).
 - Backlog work (creating/refining/breaking down tickets) goes through the `backlog-assistant` skill, which must never implement code; it only writes ticket files in `.backlog/`.
 - Transcripts: drop files in `transcripts/in/` and use the `process-transcripts` skill.
-- Deployment: static site to GitHub Pages; the single HTML file must work when served statically (no server-side rewrites; if room IDs go in the URL, use a query param or hash).
+- Deployment: the GitHub Pages workflow publishes `index.html` when it changes on `main`. The single HTML file must work when served statically (no server-side rewrites; if room IDs go in the URL, use a query param or hash).
 - Branches and PRs: use the `create-pull-request` skill. Branch names must be `feature/CAA-{number}` (sequential numbers), and every PR needs a short description of what changed and why.
 - Don't commit or push unless asked. Don't commit secrets.
 - Keep [README.md](README.md) consistent with this file when structure or conventions change.

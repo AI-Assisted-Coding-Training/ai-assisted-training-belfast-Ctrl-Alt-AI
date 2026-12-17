@@ -4,8 +4,8 @@ A web application for agile estimation. Team members join a shared room, vote pr
 
 ## Overview
 
-- **Frontend** — this repository. A static web application, deployed to GitHub Pages.
-- **Backend** — an existing service, maintained separately. The frontend talks to it over WebSocket as described in the [API contract](docs/api-contract.md).
+- **Frontend** — this repository. The static coming-soon page is published on GitHub Pages.
+- **Backend** — an existing service, maintained separately. The coming-soon page does not connect to it. The eventual app will use the [WebSocket API contract](docs/api-contract.md).
 - **Scope** — features, UI and behaviour are defined in the project backlog. Epics, stories and acceptance criteria are the source of truth for what the application does.
 
 ## Prerequisites
@@ -22,19 +22,22 @@ Preflight check: Copilot Chat must reply to `Hello`.
 2. Open it in VS Code.
 3. Open Copilot Chat and start working with the agent.
 
+To preview the coming-soon page, open [index.html](index.html) directly in a modern browser. No build, dependencies or backend connection are needed.
+
 ## Project structure
 
 | Path | Contents |
 |---|---|
+| `index.html` | Standalone coming-soon page with inline styles and artwork |
 | `docs/` | Project documentation, including the [API contract](docs/api-contract.md) |
 | `.agents/skills/` | Agent skills |
 | `AGENTS.md` | Instructions for AI agents working in this repository |
 
 ## Deployment
 
-The [Coming Soon page](index.html) can be opened locally in a browser. Changes to the page on `main` deploy via the [GitHub Pages workflow](.github/workflows/pages.yml).
+[View the live coming-soon page](https://ai-assisted-coding-training.github.io/ai-assisted-training-belfast-Ctrl-Alt-AI/).
 
-[View the live site](https://ai-assisted-coding-training.github.io/ai-assisted-training-belfast-Ctrl-Alt-AI/).
+Changes to [index.html](index.html) on `main` deploy via the [GitHub Pages workflow](.github/workflows/pages.yml).
 
 ## How we work
 

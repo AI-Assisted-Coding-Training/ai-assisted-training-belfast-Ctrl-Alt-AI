@@ -3,116 +3,225 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#130d20">
-  <meta name="description" content="Planning Poker is coming soon. A better way for agile teams to estimate together.">
-  <title>Coming Soon | Planning Poker</title>
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Planning Poker is coming soon. Estimate together, vote privately and reveal your team's cards at the same time.">
+  <title>Planning Poker | Coming Soon</title>
   <style>
     :root {
-      color-scheme: dark;
       font-family: system-ui, sans-serif;
-      background: #130d20;
-      color: #fff3e1;
+      color: #fff3e5;
+      background: #100b18;
+      --muted: #c9b9ce;
+      --gold: #ffd18b;
+      --pink: #ff83cc;
+      --line: #47334f;
+      --mono: ui-monospace, Menlo, Consolas, monospace;
     }
 
     * { box-sizing: border-box; }
 
     body {
+      min-height: 100vh;
       margin: 0;
-      background: radial-gradient(ellipse at 50% 90%, #472044, transparent 70%);
-    }
-
-    .marquee {
-      width: min(100% - 2rem, 68rem);
-      min-height: calc(100svh - 2rem);
-      margin: 1rem auto;
-      border: 1px solid #ae6e57;
-      border-radius: 2rem;
       display: grid;
-      grid-template-rows: 1fr auto;
-      overflow: hidden;
-      text-align: center;
+      grid-template-rows: auto 1fr auto;
+      background:
+        radial-gradient(ellipse at 76% 45%, #35153b 0%, transparent 58%),
+        #100b18;
     }
 
-    .hero {
-      align-self: center;
-      padding: clamp(2.5rem, 8vh, 6rem) 1rem 2rem;
+    header, main, footer {
+      width: min(100% - 3rem, 75rem);
+      margin-inline: auto;
     }
 
-    .brand, .location {
-      margin: 0;
-      font: 700 0.75rem/1.5 system-ui, sans-serif;
-      letter-spacing: 0.27em;
+    header, footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .75rem 1.5rem;
+      padding-block: 1.35rem;
+    }
+
+    header { border-bottom: 1px solid var(--line); }
+    footer { border-top: 1px solid var(--line); }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      font-weight: 750;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      border: 1px solid var(--gold);
+      border-radius: .45rem;
+      color: var(--gold);
+    }
+
+    .label {
+      color: var(--muted);
+      font: 650 .75rem/1.5 var(--mono);
+      letter-spacing: .13em;
       text-transform: uppercase;
-      color: #ffc98b;
     }
 
-    .star {
-      display: block;
-      width: 3rem;
-      height: 3rem;
-      margin: 1.25rem auto 0.75rem;
-      color: #ffc98b;
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: 1.5rem;
+      padding-block: clamp(2.5rem, 7vw, 6rem);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: .65rem;
+      margin: 0;
+      padding: .5rem .85rem;
+      border: 1px solid #88436d;
+      border-radius: 2rem;
+      color: var(--pink);
+      background: #261425;
+    }
+
+    .status::before {
+      content: "";
+      width: .45rem;
+      height: .45rem;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 .65rem currentColor;
     }
 
     h1 {
+      margin: 1.25rem 0;
+      font-family: Georgia, serif;
+      font-size: clamp(3rem, 7vw, 6.5rem);
+      font-weight: 700;
+      letter-spacing: -.065em;
+      line-height: .96;
+    }
+
+    h1 em { display: block; color: var(--gold); }
+
+    .intro {
+      max-width: 34ch;
       margin: 0;
-      font: 700 clamp(3rem, 11vw, 8.5rem)/0.88 Georgia, serif;
-      letter-spacing: -0.07em;
-      text-transform: uppercase;
+      color: var(--muted);
+      font-size: clamp(1.05rem, 1.7vw, 1.25rem);
+      line-height: 1.65;
     }
 
-    h1 span {
+    .art {
       display: block;
-      color: #ff91ba;
-      text-shadow: 0 0 0.45em #fa45875c;
-    }
-
-    .description {
-      max-width: 32ch;
-      margin: 1.5rem auto 0;
-      color: #f0d7e3;
-      font-size: clamp(1rem, 2.6vw, 1.2rem);
-      line-height: 1.6;
-    }
-
-    footer {
-      position: relative;
-      display: grid;
-      justify-items: center;
-      align-items: end;
-      min-height: clamp(7rem, 19vw, 12rem);
-      isolation: isolate;
-      padding: 1rem;
-    }
-
-    .skyline {
-      position: absolute;
-      z-index: -1;
-      inset: 0;
       width: 100%;
-      height: 100%;
+      height: auto;
+    }
+
+    .footer-accent { color: var(--gold); }
+
+    @media (max-width: 46rem) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      .art { max-width: 32rem; justify-self: center; }
+    }
+
+    @media (max-width: 24rem) {
+      header, main, footer { width: calc(100% - 2rem); }
     }
   </style>
 </head>
 <body>
-  <main class="marquee">
-    <div class="hero">
-      <p class="brand">Planning Poker</p>
-      <svg class="star" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
-        <path d="M24 0 29 19 48 24 29 29 24 48 19 29 0 24 19 19Z"/>
-      </svg>
-      <h1>Coming <span>Soon</span></h1>
-      <p class="description">A better way for agile teams to estimate together. Vote privately, then reveal your cards at the same time.</p>
-    </div>
-    <footer>
-      <svg class="skyline" viewBox="0 0 960 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <path fill="#20132b" stroke="#ad6384" stroke-width="2"
-          d="M-20 126H48V102H88V122H132L205 48 278 122H322V108H366V83H401V107H440V81H466V63H476V24H483V63H494V81H520V110H556V91H599V123H641V105H681V81H724V110H770V93H814V120H861V101H908V126H980V181H-20Z"/>
-        <path fill="none" stroke="#ffc98b" stroke-opacity=".65"
-          d="M205 48V29M205 24V15M478 19V11M699 73V63M692 68H706M309 78V67M303 73H315"/>
-      </svg>
-      <p class="location">Las Vegas, Nevada</p>
-    </footer>
+  <header>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">&spades;</span> Planning Poker</div>
+    <span class="label">Ctrl / Alt / AI</span>
+  </header>
+
+  <main>
+    <section aria-labelledby="headline">
+      <p class="status label">Coming soon</p>
+      <h1 id="headline">A better hand <em>for planning.</em></h1>
+      <p class="intro">Bring your team to the table. Vote privately, flip your cards together, and agree on an estimate.</p>
+    </section>
+
+    <svg class="art" viewBox="0 0 600 490" width="600" height="490" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="card" x2="1" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#39213e"/>
+          <stop offset="1" stop-color="#151020"/>
+        </linearGradient>
+        <linearGradient id="strip">
+          <stop stop-color="#b970ff" stop-opacity="0"/>
+          <stop offset=".5" stop-color="#ff83cc"/>
+          <stop offset="1" stop-color="#b970ff" stop-opacity="0"/>
+        </linearGradient>
+        <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+          <path d="M30 0H0V30" fill="none" stroke="#674677" stroke-opacity=".37"/>
+        </pattern>
+        <path id="spade" d="M0-32C-7-21-26-10-26 4a14 14 0 0 0 24 10c-1 8-5 13-9 16h22c-4-3-8-8-9-16A14 14 0 0 0 26 4C26-10 7-21 0-32Z"/>
+        <path id="spark" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12Z"/>
+      </defs>
+
+      <rect x="17" y="21" width="566" height="447" rx="26" fill="#160e22" stroke="#5d3d65"/>
+      <rect x="18" y="22" width="564" height="445" rx="25" fill="url(#grid)"/>
+      <circle cx="300" cy="228" r="177" fill="#281333" fill-opacity=".72" stroke="#784467" stroke-dasharray="2 7"/>
+      <circle cx="300" cy="228" r="159" fill="none" stroke="#643a62"/>
+
+      <g fill="none" stroke="#a864ad" stroke-width="2" opacity=".8">
+        <path d="M87 102h43l27 27h37M62 226h53l26-26h35M89 306h45l35-35h20M512 102h-42l-27 27h-37M537 226h-52l-26-26h-35M511 306h-45l-35-35h-20"/>
+        <circle cx="83" cy="102" r="4"/><circle cx="58" cy="226" r="4"/><circle cx="85" cy="306" r="4"/>
+        <circle cx="516" cy="102" r="4"/><circle cx="541" cy="226" r="4"/><circle cx="515" cy="306" r="4"/>
+      </g>
+
+      <g font-family="monospace" font-size="21" font-weight="700">
+        <g transform="translate(222 224) rotate(-17)">
+          <rect x="-72" y="-109" width="144" height="218" rx="14" fill="url(#card)" stroke="#da91ff" stroke-width="2"/>
+          <text x="-54" y="-71" fill="#e5afff">3</text>
+          <path d="M0-27 19 0 0 27-19 0Z" fill="none" stroke="#e5afff" stroke-width="2"/>
+        </g>
+        <g transform="translate(378 224) rotate(17)">
+          <rect x="-72" y="-109" width="144" height="218" rx="14" fill="url(#card)" stroke="#ff83cc" stroke-width="2"/>
+          <text x="54" y="-71" text-anchor="end" fill="#ff9ed7">8</text>
+          <path d="M0 24C-14 11-27 3-27-10A14 14 0 0 1 0-16 14 14 0 0 1 27-10C27 3 14 11 0 24Z" fill="none" stroke="#ff9ed7" stroke-width="2"/>
+        </g>
+        <g transform="translate(300 218)">
+          <rect x="-77" y="-125" width="154" height="250" rx="16" fill="url(#card)" stroke="#ffd18b" stroke-width="2"/>
+          <rect x="-68" y="-116" width="136" height="232" rx="10" fill="none" stroke="#896664"/>
+          <text x="-55" y="-85" fill="#ffd18b">5</text>
+          <text x="55" y="99" text-anchor="end" fill="#ffd18b">5</text>
+          <g fill="none" stroke="#ff83cc" stroke-width="1.5">
+            <path d="M0-53v15M-46-27h13l9 9M46-27H33l-9 9M-46 25h13l9-9M46 25H33l-9-9M0 47V34"/>
+            <circle cy="-56" r="3"/><circle cx="-49" cy="-27" r="3"/><circle cx="49" cy="-27" r="3"/>
+            <circle cx="-49" cy="25" r="3"/><circle cx="49" cy="25" r="3"/><circle cy="50" r="3"/>
+          </g>
+          <use href="#spade" fill="#ffd18b"/>
+        </g>
+      </g>
+
+      <use href="#spark" transform="translate(300 58)" fill="#ffd18b"/>
+      <use href="#spark" transform="translate(111 155) scale(.7)" fill="#ff83cc"/>
+      <use href="#spark" transform="translate(488 157) scale(.8)" fill="#ffd18b"/>
+      <use href="#spark" transform="translate(462 335) scale(.6)" fill="#ff83cc"/>
+
+      <g fill="#21132e" stroke="#a864ad" stroke-width="1.5">
+        <path d="M49 408v-27h19v-12h29v39h14v-53h9v-16h25v16h9v53h15v-25h19v25h14l32-44 32 44h30v-21h34v21h20v-38h23v38h17v-34h18l4-29h-10v-8h8l6-27 6 27h8v8h-10l4 29h15v34h16v-37h25v37h15v-51h31v51h25"/>
+        <circle cx="507" cy="368" r="27"/>
+        <path d="M480 368h54m-27-27v27l-17 40m17-40 17 40"/>
+      </g>
+      <path d="M33 409h534" stroke="url(#strip)" stroke-width="3"/>
+      <text x="300" y="445" text-anchor="middle" fill="#dcc4e1" font-family="monospace" font-size="13" letter-spacing="3">THE ESTIMATION TABLE</text>
+    </svg>
   </main>
+
+  <footer class="label">
+    <span>Built for agile teams</span>
+    <span class="footer-accent">Las Vegas glow <span aria-hidden="true">&middot;</span> AI aesthetic</span>
+  </footer>
 </body>
 </html>
