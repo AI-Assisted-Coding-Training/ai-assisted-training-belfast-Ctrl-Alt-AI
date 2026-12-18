@@ -11,14 +11,50 @@
       font-family: system-ui, sans-serif;
       color: #fff3e5;
       background: #100b18;
+      --ink: #fff3e5;
+      --bg: #100b18;
       --muted: #c9b9ce;
       --gold: #ffd18b;
       --pink: #ff83cc;
       --line: #47334f;
+      --panel: #160e22;
+      --panel-2: #261425;
+      --plum: #35153b;
+      --pink-line: #88436d;
+      --felt-hi: #1f7a4f;
+      --felt-lo: #0d3b28;
+      --rim: #4a2a1c;
+      --gold-dim: #8a6a45;
+      --gold-soft: #ffd18b26;
+      --serif: Georgia, serif;
       --mono: ui-monospace, Menlo, Consolas, monospace;
+      --r-sm: .3rem;
+      --r: .45rem;
+      --r-lg: .9rem;
+      --s1: .35rem;
+      --s2: .65rem;
+      --s3: 1rem;
+      --s4: 1.5rem;
+      --shadow: 0 .6rem 1.6rem #0007;
+      --ring: 3px solid var(--gold);
+      --card-w: 3.4rem;
     }
 
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
 
     body {
       min-height: 100vh;
@@ -26,8 +62,8 @@
       display: grid;
       grid-template-rows: auto 1fr auto;
       background:
-        radial-gradient(ellipse at 76% 45%, #35153b 0%, transparent 58%),
-        #100b18;
+        radial-gradient(ellipse at 76% 45%, var(--plum) 0%, transparent 58%),
+        var(--bg);
     }
 
     header, main, footer {
@@ -46,6 +82,7 @@
 
     header { border-bottom: 1px solid var(--line); }
     footer { border-top: 1px solid var(--line); }
+    body:has(main.in-room) header { padding-block: .6rem; }
 
     .brand {
       display: flex;
@@ -60,52 +97,35 @@
       width: 2rem;
       height: 2rem;
       border: 1px solid var(--gold);
-      border-radius: .45rem;
+      border-radius: var(--r);
       color: var(--gold);
     }
 
-    .label {
+    .label, .lock-note {
       color: var(--muted);
       font: 650 .75rem/1.5 var(--mono);
       letter-spacing: .13em;
       text-transform: uppercase;
     }
 
+    .lock-note { color: var(--gold); font-size: .7rem; white-space: nowrap; }
+    .hint { margin: 0; color: var(--muted); font-size: .85rem; }
+
     main {
       display: grid;
       grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
       align-items: center;
       gap: 1.5rem;
-      padding-block: clamp(2.5rem, 7vw, 6rem);
-    }
-
-    .status {
-      display: inline-flex;
-      align-items: center;
-      gap: .65rem;
-      margin: 0;
-      padding: .5rem .85rem;
-      border: 1px solid #88436d;
-      border-radius: 2rem;
-      color: var(--pink);
-      background: #261425;
-    }
-
-    .status::before {
-      content: "";
-      width: .45rem;
-      height: .45rem;
-      border-radius: 50%;
-      background: currentColor;
-      box-shadow: 0 0 .65rem currentColor;
+      padding-block: clamp(1.5rem, 4vw, 3.5rem);
     }
 
     h1 {
-      margin: 1.25rem 0;
-      font-family: Georgia, serif;
-      font-size: clamp(3rem, 7vw, 6.5rem);
+      margin: 0 0 var(--s3);
+      padding-left: .06em;
+      font-family: var(--serif);
+      font-size: clamp(2.4rem, 5vw, 4.25rem);
       font-weight: 700;
-      letter-spacing: -.065em;
+      letter-spacing: -.035em;
       line-height: .96;
     }
 
@@ -119,7 +139,7 @@
       line-height: 1.65;
     }
 
-    form, #room-panel { margin-top: 1.5rem; }
+    #session-form { margin-top: 1.5rem; }
 
     fieldset {
       display: grid;
@@ -134,70 +154,217 @@
       font: inherit;
       padding: .65rem .8rem;
       border: 1px solid var(--line);
-      border-radius: .45rem;
+      border-radius: var(--r);
     }
 
     input, textarea {
       width: 100%;
       color: inherit;
-      background: #160e22;
+      background: var(--panel);
     }
 
     button {
       justify-self: start;
-      color: #100b18;
-      background: var(--gold);
+      color: var(--gold);
+      background: transparent;
+      border-color: var(--gold-dim);
       font-weight: 700;
       cursor: pointer;
     }
 
-    button:disabled { opacity: .6; cursor: not-allowed; }
+    button:not(:disabled):hover { background: var(--gold-soft); }
+    .btn-primary { color: var(--bg); background: var(--gold); border-color: var(--gold); }
+    .btn-primary:not(:disabled):hover { background: var(--gold); filter: brightness(1.08); }
+    button:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.6); }
+    :where(button, input, textarea, summary, a):focus-visible { outline: var(--ring); outline-offset: 2px; }
     a { color: var(--gold); }
     #join-error, #round-error { color: var(--pink); }
-    #room-panel { overflow-wrap: anywhere; }
-    #invite-link { margin-block: .4rem; }
-    #room-qr { margin: 1rem 0 0; }
+
+    .panel, .poker-table {
+      display: grid;
+      gap: var(--s2);
+      min-width: 0;
+      padding: var(--s3);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-top: 2px solid color-mix(in srgb, var(--felt-hi) 70%, transparent);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow);
+      overflow-wrap: anywhere;
+    }
+
+    .panel h2, .panel h3 { margin: 0; font-size: 1.05rem; }
+    .panel p { margin: 0; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
+
+    .badge {
+      font: 700 .62rem/1.4 var(--mono);
+      padding: 0 .3rem;
+      border-radius: var(--r-sm);
+      background: var(--gold);
+      color: var(--bg);
+      text-transform: uppercase;
+    }
+
+    .badge.host { background: var(--pink); }
+
+    /* Room bar */
+    #room-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+    #room-bar h2 {
+      color: var(--muted);
+      font: 650 .75rem/1.5 var(--mono);
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .invite { display: flex; flex: 1 1 18rem; gap: .4rem; min-width: 0; }
+    #invite-link { min-width: 0; font: .8rem var(--mono); text-overflow: ellipsis; }
+    .invite button { flex: none; }
+    .role-note { color: var(--muted); }
+    .role-note strong { color: var(--ink); }
+    #copy-status:empty { display: none; }
+    #room-qr { display: flex; flex-basis: 100%; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin: 0; }
+    #room-qr[hidden] { display: none; }
     #room-qr svg {
       display: block;
-      width: min(100%, 20rem);
+      width: min(100%, 14rem);
       height: auto;
-      border-radius: .45rem;
+      border-radius: var(--r);
       shape-rendering: crispEdges;
     }
+    #room-qr figcaption { flex: 1 1 12rem; color: var(--muted); font-size: .85rem; }
     #room-qr:not([hidden]) { animation: qr-in .2s ease-out; }
-    #room-qr figcaption { margin-top: .5rem; color: var(--muted); }
     @keyframes qr-in { from { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) {
       #room-qr:not([hidden]) { animation: none; }
     }
-    #ticket-context { margin-top: 1.5rem; }
-    #vote-cards { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
-    #vote-cards button { min-width: 3rem; background: #261425; color: var(--gold); }
-    #vote-cards button[aria-pressed="true"] { background: var(--gold); color: #100b18; }
-    #record-form, #recorded-results, #chip-standings { margin-top: 1.5rem; }
-    #standings { list-style: none; padding: 0; }
-    #standings li { display: grid; grid-template-columns: 1fr auto; gap: .2rem .75rem; margin-bottom: .5rem; }
-    .stack {
-      grid-column: 1 / -1;
-      height: .5rem;
-      border-radius: 999px;
-      background: repeating-linear-gradient(90deg, var(--gold) 0 .6rem, var(--pink) .6rem .7rem);
+
+    /* Side panels */
+    .side, #room-panel { display: grid; gap: var(--s3); min-width: 0; align-content: start; }
+    .side:not(:has(> :not([hidden]))), #room-panel:not(:has(> :not([hidden]))) { display: none; }
+    #record-form fieldset { gap: var(--s2); }
+    .preview summary { cursor: pointer; color: var(--gold); font-size: .85rem; }
+    .preview[open] summary { margin-bottom: var(--s2); }
+    .preview label { display: block; margin-bottom: .3rem; color: var(--muted); font-size: .85rem; }
+    .preview textarea { width: 100%; min-height: 8rem; resize: vertical; font: .85rem/1.5 var(--mono); }
+
+    .results-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+    .results-list li {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: .15rem .6rem;
+      padding: .5rem .6rem;
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      background: var(--panel-2);
     }
-    #final-cards { display: flex; flex-wrap: wrap; gap: .5rem; }
-    #final-cards label { display: inline-flex; gap: .3rem; align-items: center; }
-    #final-cards input { width: auto; }
+    .result-ticket { overflow-wrap: anywhere; }
+    .result-score {
+      display: grid;
+      place-items: center;
+      min-width: 2rem;
+      padding: 0 .3rem;
+      border: 1px solid var(--gold);
+      border-radius: var(--r-sm);
+      color: var(--gold);
+      font: 700 .9rem var(--serif);
+    }
+    .result-note {
+      grid-column: 1 / -1;
+      color: var(--muted);
+      font-size: .8rem;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+
+    #standings { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+    #standings li { display: grid; grid-template-columns: 1.8rem 1fr auto; align-items: center; gap: .2rem .5rem; }
+    .rank { color: var(--muted); font-family: var(--mono); }
+    .standing-chips { color: var(--gold); font-family: var(--mono); font-size: .85rem; }
+    .stack {
+      grid-column: 2 / -1;
+      min-width: .25rem;
+      height: .7rem;
+      border-radius: 999px;
+      background: repeating-linear-gradient(90deg, var(--gold) 0 .45rem, var(--rim) .45rem .5rem, var(--pink) .5rem .95rem, var(--rim) .95rem 1rem);
+    }
+
+    /* Final estimate cards */
+    #final-cards { display: flex; flex-wrap: wrap; gap: .4rem; }
+    #final-cards label { position: relative; }
+    #final-cards input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    #final-cards span {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 2.4rem;
+      aspect-ratio: 3 / 4;
+      border: 1px solid var(--gold-dim);
+      border-radius: var(--r-sm);
+      background: var(--panel-2);
+      color: var(--gold);
+      font: 700 .9rem var(--serif);
+    }
+    #final-cards input:checked + span {
+      transform: translateY(-.2rem);
+      border: 2px solid var(--gold);
+      background: var(--gold);
+      color: var(--bg);
+    }
+    #final-cards input:checked + span::after {
+      content: "✓";
+      content: "✓" / "";
+      position: absolute;
+      top: -.5rem;
+      right: -.45rem;
+      display: grid;
+      place-items: center;
+      width: 1rem;
+      height: 1rem;
+      border-radius: 50%;
+      background: var(--pink);
+      color: var(--bg);
+      font: 800 .6rem/1 var(--mono);
+    }
+    #final-cards input:focus-visible + span { outline: var(--ring); outline-offset: 2px; }
 
     .art {
       display: block;
       width: 100%;
       height: auto;
+      max-height: min(26rem, 60svh);
     }
 
-    .footer-accent { color: var(--gold); }
+    /* Room layout */
+    main:not(.in-room) :is(#room-bar, #poker-table) { display: none; }
+    main:not(.in-room) .side { grid-column: 1; }
+    main.in-room #landing, main.in-room .art { display: none; }
+    main.in-room { grid-template-columns: minmax(0, 1fr); align-items: start; padding-block: 1rem 2rem; }
+    main.in-room:not(.has-side) .side { display: none; }
+    main.in-room:not(.has-side) :is(#room-bar, #poker-table) { width: 100%; max-width: 52rem; justify-self: center; }
 
-    .poker-table { display: none; min-width: 0; align-self: start; position: sticky; top: 1rem; }
-    main.in-room .art { display: none; }
-    main.in-room .poker-table { display: block; }
+    @media (min-width: 60.01rem) {
+      main.in-room.has-side {
+        grid-template-columns: minmax(0, 1fr) minmax(18rem, 21rem);
+        grid-template-areas: "bar bar" "stage side";
+      }
+      main.in-room.has-side #room-bar { grid-area: bar; }
+      main.in-room.has-side #poker-table { grid-area: stage; }
+      main.in-room.has-side .side { grid-area: side; }
+    }
+
+    /* Poker table */
+    .poker-table { display: block; container: table / inline-size; }
     .avatar-defs { position: absolute; width: 0; height: 0; }
 
     .table-stage {
@@ -205,25 +372,30 @@
       text-align: center;
       color: var(--gold);
       font: 650 .85rem/1.5 var(--mono);
-      letter-spacing: .1em;
-      text-transform: uppercase;
+      letter-spacing: .02em;
     }
 
-    .table-area { position: relative; margin: 3rem 2.75rem; aspect-ratio: 16 / 10; }
+    .table-area {
+      position: relative;
+      margin: 2.25rem auto 4rem;
+      width: clamp(16rem, (100svh - 26rem) * 1.6, 28rem);
+      max-width: calc(100% - 5rem);
+      aspect-ratio: 16 / 10;
+    }
 
     .felt {
       position: absolute;
       inset: 0;
-      border: .7rem solid #4a2a1c;
+      border: .7rem solid var(--rim);
       border-radius: 50%;
-      background: radial-gradient(ellipse at 50% 40%, #1f7a4f, #0d3b28 75%);
+      background: radial-gradient(ellipse at 50% 40%, var(--felt-hi), var(--felt-lo) 75%);
       box-shadow: 0 0 0 2px var(--gold), 0 0 3.5rem #ffd18b80;
       transition: filter .8s, box-shadow .8s;
     }
 
     .poker-table.dim .felt {
       filter: brightness(.45) saturate(.7);
-      box-shadow: 0 0 0 2px #8a6a45, 0 0 1rem #0009;
+      box-shadow: 0 0 0 2px var(--gold-dim), 0 0 1rem #0009;
     }
 
     .seats, .chips { position: absolute; inset: 0; }
@@ -240,12 +412,11 @@
       color: var(--gold);
       background: #100b18cc;
       font: 700 .8rem/1.4 var(--mono);
-      letter-spacing: .12em;
-      text-transform: uppercase;
+      letter-spacing: .02em;
       white-space: nowrap;
     }
 
-    .poker-table.spinning .pot { color: #100b18; background: var(--gold); animation: marquee .3s steps(2) infinite; }
+    .poker-table.spinning .pot { color: var(--bg); background: var(--gold); animation: marquee .3s steps(2) infinite; }
     @keyframes marquee { 50% { box-shadow: 0 0 1.5rem var(--pink); } }
 
     .seat {
@@ -260,8 +431,7 @@
       text-align: center;
     }
 
-    .poker-table[data-size="medium"] { --seat: 4.2rem; --avatar: 2.1rem; --seat-font: .7rem; }
-    .poker-table[data-size="small"] { --seat: 3rem; --avatar: 1.4rem; --seat-font: .6rem; }
+    .poker-table[data-size="medium"] { --seat: 4.2rem; --avatar: 1.9rem; --seat-font: .68rem; }
 
     .avatar {
       display: grid;
@@ -270,21 +440,23 @@
       aspect-ratio: 1;
       border: 2px solid var(--gold);
       border-radius: 50%;
-      background: #261425;
+      background: var(--panel-2);
     }
 
+    .seat.you .avatar { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--pink); }
     .avatar svg { width: 72%; height: 72%; }
 
     .seat-name, .seat-state {
       max-width: 100%;
       padding: 0 .35rem;
-      border-radius: .3rem;
+      border-radius: var(--r-sm);
       background: #100b18d9;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
+    .seat-badges { display: flex; gap: .2rem; }
     .seat-state { color: var(--muted); font-family: var(--mono); }
     .seat.voted .seat-state { color: var(--gold); }
     .seat.voted .seat-state::before {
@@ -295,9 +467,9 @@
       margin-right: .3em;
       border-radius: 50%;
       background: var(--pink);
-      box-shadow: inset 0 0 0 .12em #fff3e5;
+      box-shadow: inset 0 0 0 .12em var(--ink);
     }
-    .seat-state.score { color: #100b18; background: var(--gold); font-weight: 800; }
+    .seat-state.score { color: var(--bg); background: var(--gold); font-weight: 800; }
 
     .reel { display: inline-block; height: 1.3em; overflow: hidden; vertical-align: bottom; }
     .strip { display: block; animation: spin both cubic-bezier(.15, .6, .3, 1); }
@@ -308,15 +480,165 @@
       position: absolute;
       width: 1.1rem;
       aspect-ratio: 1;
-      border: 2px solid #fff3e5;
+      border: 2px solid var(--ink);
       border-radius: 50%;
-      background: repeating-conic-gradient(var(--pink) 0 30deg, #fff3e5 0 60deg);
+      background: repeating-conic-gradient(var(--pink) 0 30deg, var(--ink) 0 60deg);
       box-shadow: inset 0 0 0 .2rem var(--pink);
       transform: translate(-50%, -50%);
     }
 
+    @container table (max-width: 30rem) {
+      .table-area { aspect-ratio: 1; width: calc(100% - 4.5rem); }
+      .poker-table:not([data-size]) .table-area, .poker-table[data-size=""] .table-area {
+        --seat: 4.2rem;
+        --avatar: 2rem;
+        --seat-font: .7rem;
+      }
+    }
+
+    /* Large rosters: seats wrap in a grid instead of crowding the oval. */
+    .poker-table[data-size="grid"] .table-area {
+      aspect-ratio: auto;
+      width: auto;
+      max-width: none;
+      margin: 0;
+      padding: 3.25rem .75rem .75rem;
+    }
+    .poker-table[data-size="grid"] .felt { border-radius: var(--r-lg); border-width: .4rem; }
+    .poker-table[data-size="grid"] .pot { top: .9rem; transform: translateX(-50%); }
+    .poker-table[data-size="grid"] .seats {
+      position: static;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr));
+      gap: .6rem .3rem;
+    }
+    .poker-table[data-size="grid"] .seat { position: static; transform: none; width: auto; --avatar: 1.8rem; --seat-font: .66rem; }
+    .poker-table[data-size="grid"] .seat.you { order: -1; }
+
+    @container table (max-width: 30rem) {
+      .poker-table[data-size="medium"] .table-area {
+        aspect-ratio: auto;
+        width: auto;
+        max-width: none;
+        margin: 0;
+        padding: 3.25rem .75rem .75rem;
+      }
+      .poker-table[data-size="medium"] .felt { border-radius: var(--r-lg); border-width: .4rem; }
+      .poker-table[data-size="medium"] .pot { top: .9rem; transform: translateX(-50%); }
+      .poker-table[data-size="medium"] .seats {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr));
+        gap: .6rem .3rem;
+      }
+      .poker-table[data-size="medium"] .seat { position: static; transform: none; width: auto; --avatar: 1.8rem; --seat-font: .66rem; }
+      .poker-table[data-size="medium"] .seat.you { order: -1; }
+    }
+
+    /* Vote cards */
+    #vote-deck { justify-items: center; margin-top: var(--s3); }
+    #vote-deck legend {
+      margin-inline: auto;
+      margin-bottom: .5rem;
+      color: var(--muted);
+      font: 650 .75rem/1.5 var(--mono);
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    #vote-cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: .5rem;
+      max-width: calc(6 * var(--card-w) + 2.5rem);
+      margin-inline: auto;
+      padding-top: .6rem;
+    }
+    @container table (min-width: 47rem) { #vote-cards { max-width: none; } }
+    #vote-cards button {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: min(var(--card-w), calc((100% - 2.5rem) / 6));
+      aspect-ratio: 3 / 4;
+      padding: 0;
+      background: linear-gradient(160deg, var(--plum), var(--panel));
+      border: 1px solid var(--gold-dim);
+      border-radius: var(--r);
+      color: var(--gold);
+      font: 800 1.15rem var(--serif);
+      transition: transform .15s, box-shadow .15s;
+    }
+    #vote-cards button::before {
+      content: attr(data-vote);
+      content: attr(data-vote) / "";
+      position: absolute;
+      top: .2rem;
+      left: .3rem;
+      font: 600 .55rem var(--mono);
+    }
+    #vote-cards button:not(:disabled):not([aria-pressed="true"]):hover { transform: translateY(-.15rem); }
+    #vote-cards button[aria-pressed="true"] {
+      transform: translateY(-.45rem);
+      border: 2px solid var(--gold);
+      background: var(--gold);
+      color: var(--bg);
+      box-shadow: 0 .5rem 1rem #0008;
+    }
+    #vote-cards button[aria-pressed="true"]::after {
+      content: "✓";
+      content: "✓" / "";
+      position: absolute;
+      top: -.55rem;
+      right: -.45rem;
+      display: grid;
+      place-items: center;
+      width: 1.1rem;
+      height: 1.1rem;
+      border-radius: 50%;
+      background: var(--pink);
+      color: var(--bg);
+      font: 800 .65rem/1 var(--mono);
+    }
+    #vote-deck:disabled button { opacity: .5; }
+
+    #round-status, #round-error { margin: var(--s2) 0 0; text-align: center; }
+    #round-error:empty { display: none; }
+
+    /* Tally */
+    #round-results { margin-top: var(--s3); box-shadow: none; }
+    #tally { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+    #tally li { display: grid; grid-template-columns: 2.5rem 1fr auto; align-items: center; gap: .6rem; }
+    .tally-score {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 3 / 4;
+      border: 1px solid var(--gold);
+      border-radius: var(--r-sm);
+      color: var(--gold);
+      font: 700 .9rem var(--serif);
+    }
+    .tally-track { display: block; height: .6rem; border-radius: 999px; background: var(--panel-2); overflow: hidden; }
+    .tally-bar { display: block; height: 100%; border-radius: 999px; background: var(--gold); }
+    .tally-count { color: var(--muted); font: .8rem var(--mono); }
+
+    /* Roster */
+    #participants { list-style: none; padding: 0; margin: var(--s3) 0 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+    #participants li {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .15rem .55rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel-2);
+      font-size: .8rem;
+    }
+    .roster-state { color: var(--muted); font-family: var(--mono); }
+    #participants li.voted .roster-state, #participants li.scored .roster-state { color: var(--gold); }
+
     @media (prefers-reduced-motion: reduce) {
-      .poker-table *, .poker-table *::before { animation: none !important; transition: none !important; }
+      .poker-table *, .poker-table *::before, .poker-table *::after { animation: none !important; transition: none !important; }
     }
 
     @media (max-width: 46rem) {
@@ -336,8 +658,7 @@
   </header>
 
   <main>
-    <section aria-labelledby="headline">
-      <p class="status label">Planning Poker</p>
+    <section id="landing" aria-labelledby="headline">
       <h1 id="headline">A better hand <em>for planning.</em></h1>
       <p class="intro" id="session-intro">Start a room and share its link to bring your team to the table.</p>
 
@@ -347,84 +668,12 @@
           <input id="display-name" autocomplete="nickname" required>
           <label for="participant-role">Your role (visible only to you)</label>
           <input id="participant-role" required>
-          <button id="join-button" type="submit">Start session</button>
+          <button id="join-button" class="btn-primary" type="submit">Start session</button>
         </fieldset>
       </form>
       <p id="connection-status" role="status"></p>
       <p id="join-error" role="alert"></p>
       <a id="start-over" hidden>Start a new session</a>
-
-      <section id="room-panel" aria-labelledby="room-heading" hidden>
-        <h2 id="room-heading" tabindex="-1">Session room</h2>
-        <label for="invite-link">Share this room link</label>
-        <input id="invite-link" readonly>
-        <button id="copy-link" type="button">Copy link</button>
-        <button id="toggle-qr" type="button" aria-expanded="false" aria-controls="room-qr">Show QR code</button>
-        <figure id="room-qr" hidden>
-          <div id="room-qr-code"></div>
-          <figcaption id="room-qr-caption">Scan with a phone camera to open this room's join screen.</figcaption>
-        </figure>
-        <p id="copy-status" role="status"></p>
-        <p>Your role: <strong id="own-role"></strong></p>
-        <div id="ticket-context" hidden>
-          <label for="jira-ticket">Jira ticket link or brief (visible only in this tab)</label>
-          <textarea id="jira-ticket" rows="3" autocomplete="off" aria-describedby="ticket-help"></textarea>
-          <p id="ticket-help">Before voting, share only the approved link or brief in your workshop channel. If anyone cannot access Jira, screen-share or read the permitted context.</p>
-        </div>
-        <h3 id="participants-heading">Participants</h3>
-        <ul id="participants" aria-labelledby="participants-heading" aria-live="polite"></ul>
-        <fieldset id="vote-deck">
-          <legend>Fibonacci cards</legend>
-          <div id="vote-cards"></div>
-        </fieldset>
-        <p id="round-status" role="status" tabindex="-1"></p>
-        <p id="round-error" role="alert"></p>
-        <div id="round-controls" hidden>
-          <button id="reveal-votes" type="button" aria-describedby="round-status">Reveal votes</button>
-          <button id="reset-round" type="button" hidden>Start next round</button>
-        </div>
-        <section id="round-results" aria-labelledby="tally-heading" hidden>
-          <h3 id="tally-heading">Vote tally</h3>
-          <ul id="tally"></ul>
-          <p>Use the scores to discuss differences and invite outliers to explain their estimates.</p>
-        </section>
-        <form id="record-form" aria-labelledby="record-heading" novalidate hidden>
-          <fieldset>
-            <h3 id="record-heading">Record final estimate</h3>
-            <p id="record-help">Visible only in this tab. Record the score the team agreed after discussion; it can differ from the most popular vote.</p>
-            <label for="ticket-id">Ticket identifier</label>
-            <input id="ticket-id" autocomplete="off" maxlength="64" required>
-            <fieldset id="final-estimate">
-              <legend>Final estimate</legend>
-              <div id="final-cards"></div>
-            </fieldset>
-            <label for="rationale">Rationale (optional)</label>
-            <textarea id="rationale" rows="2"></textarea>
-            <label for="dev-qa-notes">Development/QA notes (optional)</label>
-            <textarea id="dev-qa-notes" rows="2"></textarea>
-            <button type="submit">Record estimate</button>
-          </fieldset>
-          <p id="record-status" role="status"></p>
-        </form>
-      </section>
-
-      <section id="recorded-results" aria-labelledby="results-heading" hidden>
-        <h3 id="results-heading">Recorded results</h3>
-        <label for="results-summary">Summary for Jira (visible only in this tab)</label>
-        <textarea id="results-summary" rows="6" readonly></textarea>
-        <button id="copy-results" type="button">Copy results</button>
-        <p id="copy-results-status" role="status"></p>
-      </section>
-
-      <section id="chip-standings" aria-labelledby="standings-heading" hidden>
-        <h3 id="standings-heading">Chip standings</h3>
-        <p id="standings-help">Visible only in this tab. Each recorded ticket splits 100 chips equally among voters who exactly matched the final estimate. Players are tracked by room entry, so someone who rejoins starts a new stack. Screen-share these standings or post the copied summary in the workshop channel.</p>
-        <ul id="standings" aria-describedby="standings-help"></ul>
-        <label for="standings-summary">Standings summary</label>
-        <textarea id="standings-summary" rows="6" readonly></textarea>
-        <button id="copy-standings" type="button">Copy standings</button>
-        <p id="copy-standings-status" role="status"></p>
-      </section>
     </section>
 
     <svg class="art" viewBox="0 0 600 490" width="600" height="490" aria-hidden="true" focusable="false">
@@ -495,6 +744,22 @@
       <text x="300" y="445" text-anchor="middle" fill="#dcc4e1" font-family="monospace" font-size="13" letter-spacing="3">THE ESTIMATION TABLE</text>
     </svg>
 
+    <section id="room-bar" class="panel" aria-labelledby="room-heading">
+      <h2 id="room-heading" tabindex="-1">Your room</h2>
+      <div class="invite">
+        <label for="invite-link" class="visually-hidden">Room link to share</label>
+        <input id="invite-link" readonly>
+        <button id="copy-link" type="button">Copy link</button>
+        <button id="toggle-qr" type="button" aria-expanded="false" aria-controls="room-qr">Show QR code</button>
+      </div>
+      <p id="copy-status" role="status"></p>
+      <figure id="room-qr" hidden>
+        <div id="room-qr-code"></div>
+        <figcaption id="room-qr-caption">Scan with a phone camera to open this room's join screen.</figcaption>
+      </figure>
+      <p class="role-note"><strong id="own-role"></strong> · only you see this</p>
+    </section>
+
     <section class="poker-table dim" id="poker-table" aria-label="Poker table">
       <svg class="avatar-defs" aria-hidden="true" focusable="false">
         <symbol id="avatar-dice" viewBox="-20 -20 40 40">
@@ -538,12 +803,83 @@
         <div class="seats" id="seats"></div>
         <div class="chips" id="chips"></div>
       </div>
+      <fieldset id="vote-deck">
+        <legend>Your cards</legend>
+        <div id="vote-cards"></div>
+      </fieldset>
+      <p id="round-status" role="status" tabindex="-1"></p>
+      <p id="round-error" role="alert"></p>
+      <section id="round-results" class="panel" aria-labelledby="tally-heading" hidden>
+        <h3 id="tally-heading">Tally</h3>
+        <ul id="tally"></ul>
+        <p class="hint">Talk through the spread before you record a score.</p>
+      </section>
+      <h3 id="participants-heading" class="visually-hidden">Players</h3>
+      <ul id="participants" aria-labelledby="participants-heading" aria-live="polite"></ul>
     </section>
+
+    <div class="side">
+      <section id="room-panel" aria-label="Host tools" hidden>
+        <div id="ticket-context" class="panel" hidden>
+          <div class="panel-head"><h3 id="brief-heading">Ticket brief</h3><span class="lock-note">Only in this tab</span></div>
+          <label for="jira-ticket">Jira link or brief</label>
+          <textarea id="jira-ticket" rows="3" autocomplete="off" aria-describedby="ticket-help"></textarea>
+          <p id="ticket-help" class="hint">Share only the approved link or brief in your workshop channel. If someone can't open Jira, screen-share or read it out.</p>
+        </div>
+        <div id="round-controls" class="panel" hidden>
+          <h3>Round</h3>
+          <button id="reveal-votes" class="btn-primary" type="button" aria-describedby="reveal-hint round-status">Reveal votes</button>
+          <button id="reset-round" type="button" aria-describedby="reveal-hint" hidden>Start next round</button>
+          <p id="reveal-hint" class="hint"></p>
+        </div>
+        <form id="record-form" class="panel" aria-labelledby="record-heading" novalidate hidden>
+          <fieldset>
+            <div class="panel-head"><h3 id="record-heading">Record final estimate</h3><span class="lock-note">Only in this tab</span></div>
+            <p id="record-help" class="hint">Record the score the team agreed. It can differ from the most common vote.</p>
+            <label for="ticket-id">Ticket identifier</label>
+            <input id="ticket-id" autocomplete="off" maxlength="64" required>
+            <fieldset id="final-estimate">
+              <legend>Final estimate</legend>
+              <div id="final-cards"></div>
+            </fieldset>
+            <label for="rationale">Rationale (optional)</label>
+            <textarea id="rationale" rows="2"></textarea>
+            <label for="dev-qa-notes">Development/QA notes (optional)</label>
+            <textarea id="dev-qa-notes" rows="2"></textarea>
+            <button class="btn-primary" type="submit">Record estimate</button>
+          </fieldset>
+          <p id="record-status" role="status"></p>
+        </form>
+      </section>
+
+      <section id="recorded-results" class="panel" aria-labelledby="results-heading" hidden>
+        <div class="panel-head"><h3 id="results-heading">Recorded results</h3><button id="copy-results" type="button">Copy results</button></div>
+        <span class="lock-note">Only in this tab</span>
+        <ul id="results-list" class="results-list"></ul>
+        <details class="preview">
+          <summary>Show text to copy</summary>
+          <label for="results-summary">Summary for Jira</label>
+          <textarea id="results-summary" rows="6" readonly></textarea>
+        </details>
+        <p id="copy-results-status" role="status"></p>
+      </section>
+
+      <section id="chip-standings" class="panel" aria-labelledby="standings-heading" hidden>
+        <div class="panel-head"><h3 id="standings-heading">Chip standings</h3><button id="copy-standings" type="button">Copy standings</button></div>
+        <p id="standings-help" class="hint">Chips go to exact matches · only in this tab</p>
+        <ul id="standings" aria-describedby="standings-help"></ul>
+        <details class="preview">
+          <summary>Show text to copy</summary>
+          <label for="standings-summary">Standings summary</label>
+          <textarea id="standings-summary" rows="6" readonly></textarea>
+        </details>
+        <p id="copy-standings-status" role="status"></p>
+      </section>
+    </div>
   </main>
 
   <footer class="label">
-    <span>Built for agile teams</span>
-    <span class="footer-accent">Las Vegas glow <span aria-hidden="true">&middot;</span> AI aesthetic</span>
+    <span>Estimate together. Reveal together.</span>
   </footer>
   <script>
     const form = document.querySelector('#session-form');
@@ -569,6 +905,8 @@
     const resetRound = document.querySelector('#reset-round');
     const roundResults = document.querySelector('#round-results');
     const tally = document.querySelector('#tally');
+    const revealHint = document.querySelector('#reveal-hint');
+    const resultsList = document.querySelector('#results-list');
     const page = document.querySelector('main');
     const pokerTable = document.querySelector('#poker-table');
     const tableStage = document.querySelector('#table-stage');
@@ -625,11 +963,30 @@
       const chip = document.createElement('span');
       chip.className = 'chip';
       chips.append(chip);
+      // Grid-mode seats are static, so start from their laid-out centre instead of the oval position.
+      const from = getComputedStyle(seat).position === 'static' ?
+        { left: `${seat.offsetLeft + seat.offsetWidth / 2}px`, top: `${seat.offsetTop + seat.offsetHeight / 2}px` } :
+        { left: seat.style.left, top: seat.style.top };
       chip.animate([
-        { left: seat.style.left, top: seat.style.top },
+        from,
         { left: '50%', top: '50%', opacity: .3 },
       ], { duration: 700, easing: 'cubic-bezier(.3, .7, .4, 1)', fill: 'forwards' })
         .finished.finally(() => chip.remove());
+    }
+
+    function roleBadges(you, host, className) {
+      if (!you && !host) return undefined;
+      const badges = document.createElement('span');
+      badges.className = className;
+      for (const [show, text, extra] of [[you, 'You', ''], [host, 'Host', ' host']]) {
+        if (!show) continue;
+        if (badges.childNodes.length) badges.append(' ');
+        const badge = document.createElement('span');
+        badge.className = `badge${extra}`;
+        badge.textContent = text;
+        badges.append(badge);
+      }
+      return badges;
     }
 
     function renderTable(entries, revealed, userId, revealedAt) {
@@ -639,21 +996,21 @@
       const spinning = revealed && !reduceMotion.matches && elapsed < spinLength;
       pokerTable.classList.toggle('dim', !revealed);
       pokerTable.classList.toggle('spinning', spinning);
-      pokerTable.dataset.size = entries.length > 16 ? 'small' : entries.length > 8 ? 'medium' : '';
-      tableStage.textContent = revealed ? 'Lights up · Votes revealed' :
-        `Lights down · Voting · ${voted} of ${entries.length} voted`;
+      pokerTable.dataset.size = entries.length > 12 ? 'grid' : entries.length > 8 ? 'medium' : '';
+      tableStage.textContent = revealed ? 'Votes revealed' : `Voting · ${voted} of ${entries.length} in`;
       pot.textContent = revealed ? (spinning ? 'Cards up!' : 'Votes revealed') :
-        `Pot · ${voted} ${voted === 1 ? 'chip' : 'chips'}`;
-      seats.replaceChildren(...entries.map(({ user, label, score }, index) => {
+        `Pot: ${voted} ${voted === 1 ? 'chip' : 'chips'}`;
+      seats.replaceChildren(...entries.map(({ user, label, score, you, host }, index) => {
         // Seat the current user at the bottom of the table and everyone else around the oval.
         const angle = Math.PI / 2 + (index - own) * 2 * Math.PI / entries.length;
         const seat = document.createElement('div');
         seat.className = 'seat';
+        seat.classList.toggle('you', you);
         seat.dataset.id = user.id;
         seat.style.left = `${50 + 50 * Math.cos(angle)}%`;
         seat.style.top = `${50 + 50 * Math.sin(angle)}%`;
         const [avatarId, avatarName] = avatarFor(user.id);
-        seat.title = `${label}, ${avatarName}`;
+        seat.title = `${label}${you ? ' (you)' : ''}${host ? ' (host)' : ''}, ${avatarName}`;
         const avatar = document.createElement('span');
         avatar.className = 'avatar';
         const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -695,7 +1052,8 @@
             state.textContent = score;
           }
         }
-        seat.append(avatar, name, state);
+        const badges = roleBadges(you, host, 'seat-badges');
+        seat.append(...[avatar, name, badges, state].filter(Boolean));
         return seat;
       }));
     }
@@ -711,6 +1069,7 @@
     });
     voteCards.replaceChildren(...cards);
     const recordForm = document.querySelector('#record-form');
+    const recordButton = recordForm.querySelector('button[type="submit"]');
     const ticketIdInput = document.querySelector('#ticket-id');
     const rationaleInput = document.querySelector('#rationale');
     const notesInput = document.querySelector('#dev-qa-notes');
@@ -725,7 +1084,9 @@
       radio.name = 'final-estimate';
       radio.value = value;
       radio.required = true;
-      label.append(radio, value);
+      const face = document.createElement('span');
+      face.textContent = value;
+      label.append(radio, face);
       return label;
     }));
     // Results stay in this tab's memory for the current session only and are never sent to the room.
@@ -770,15 +1131,20 @@
 
       standingsList.replaceChildren(...rows.map(({ rank, label, total }) => {
         const item = document.createElement('li');
+        const position = document.createElement('span');
         const name = document.createElement('span');
         const chips = document.createElement('span');
         const stack = document.createElement('span');
-        name.textContent = `${rank}. ${label}`;
+        position.className = 'rank';
+        position.textContent = `${rank}.`;
+        name.className = 'standing-name';
+        name.textContent = label;
+        chips.className = 'standing-chips';
         chips.textContent = `${formatChips(total)} chips`;
         stack.className = 'stack';
         stack.setAttribute('aria-hidden', 'true');
         stack.style.width = `${total / top * 100}%`;
-        item.append(name, chips, stack);
+        item.append(position, name, chips, stack);
         return item;
       }));
       standingsSummary.value = [
@@ -1115,6 +1481,25 @@
         rationale && `Rationale: ${rationale}`,
         notes && `Development/QA notes: ${notes}`,
       ].filter(Boolean).join('\n')).join('\n\n');
+      resultsList.replaceChildren(...[...recordedTickets.values()].map(({ ticket, estimate, rationale, notes }) => {
+        const item = document.createElement('li');
+        const name = document.createElement('strong');
+        name.className = 'result-ticket';
+        name.textContent = ticket;
+        const score = document.createElement('span');
+        score.className = 'result-score';
+        score.textContent = estimate;
+        item.append(name, score);
+        for (const text of [rationale && `Rationale: ${rationale}`, notes && `Dev/QA: ${notes}`]) {
+          if (!text) continue;
+          const note = document.createElement('p');
+          note.className = 'result-note';
+          note.textContent = text;
+          note.title = text;
+          item.append(note);
+        }
+        return item;
+      }));
       recordedResults.hidden = false;
       copyResultsStatus.textContent = '';
 
@@ -1130,12 +1515,12 @@
       const chipNote = matched.length ?
         `${formatChips(share)} chips ${matched.length > 1 ? 'each ' : ''}to ` +
           `${matched.map(([id]) => labels.get(id)).join(', ')}.` :
-        'No chips awarded because nobody matched.';
+        'Nobody matched, so no chips this time.';
 
-      recordStatus.textContent = `${updated ? 'Updated' : 'Recorded'} ${ticket}: ${estimate}. ` +
-        `${chipNote}${rescored ? ' This replaces the ticket\'s earlier chip award.' : ''} ` +
-        'Confirm the agreed score with participants aloud or in workshop chat before starting the next round, ' +
-        'then share the copied summary separately.';
+      recordStatus.textContent = `${ticket} ${updated ? 'updated' : 'recorded'} as ${estimate}. ` +
+        `${chipNote}${rescored ? ' Earlier award replaced.' : ''} Confirm it aloud, then share the summary.`;
+      recordButton.classList.remove('btn-primary');
+      resetRound.classList.add('btn-primary');
     });
 
     document.querySelector('#copy-standings').addEventListener('click', async () => {
@@ -1143,6 +1528,7 @@
         await navigator.clipboard.writeText(standingsSummary.value);
         copyStandingsStatus.textContent = 'Standings copied.';
       } catch {
+        standingsSummary.closest('details').open = true;
         standingsSummary.select();
         copyStandingsStatus.textContent = 'Could not copy automatically. Copy the selected standings.';
       }
@@ -1153,6 +1539,7 @@
         await navigator.clipboard.writeText(resultsSummary.value);
         copyResultsStatus.textContent = 'Results copied.';
       } catch {
+        resultsSummary.closest('details').open = true;
         resultsSummary.select();
         copyResultsStatus.textContent = 'Could not copy automatically. Copy the selected results.';
       }
@@ -1246,18 +1633,28 @@
             duplicates.set(name, number);
             label += ` #${number}`;
           }
-          const labels = [id === userId ? 'you' : '', id === hostId ? 'host' : ''].filter(Boolean);
-          if (labels.length) label += ` (${labels.join(', ')})`;
           const score = revealed && Object.hasOwn(votes, id) ? votes[id] : undefined;
           if (score !== undefined) counts.set(score, (counts.get(score) ?? 0) + 1);
-          return { user, label, score };
+          return { user, label, score, you: id === userId, host: id === hostId };
         });
-        participants.replaceChildren(...entries.map(({ user, label, score }) => {
+        participants.replaceChildren(...entries.map(({ user, label, score, you, host }) => {
           const item = document.createElement('li');
-          item.textContent = `${label}: ${revealed ? score ?? 'No vote' : user.hasVoted ? 'Voted' : 'Not voted'}`;
+          item.classList.toggle('voted', !revealed && user.hasVoted);
+          item.classList.toggle('scored', revealed && score !== undefined);
+          const name = document.createElement('span');
+          name.className = 'roster-name';
+          name.textContent = label;
+          const separator = document.createElement('span');
+          separator.className = 'visually-hidden';
+          separator.textContent = ': ';
+          const state = document.createElement('span');
+          state.className = 'roster-state';
+          state.textContent = revealed ? score ?? 'No vote' : user.hasVoted ? 'Voted' : 'Thinking';
+          item.append(...[name, roleBadges(you, host, 'roster-badges'), separator, state].filter(Boolean));
           return item;
         }));
         renderTable(entries, revealed, userId, revealedAt);
+        const voted = users.filter((user) => user.hasVoted).length;
 
         ticketContext.hidden = !isHost;
         voteDeck.disabled = revealed || Boolean(pendingAction);
@@ -1271,14 +1668,39 @@
         resetRound.disabled = Boolean(pendingAction);
         roundResults.hidden = !revealed;
         recordForm.hidden = !isHost || !revealed;
-        const voted = users.filter((user) => user.hasVoted).length;
+        page.classList.toggle('has-side', isHost || !recordedResults.hidden);
+        if (!revealed) {
+          recordButton.classList.add('btn-primary');
+          resetRound.classList.remove('btn-primary');
+        }
         roundStatus.textContent = revealed ? 'Votes revealed. Voting is locked until the next round.' :
-          `${voted} of ${users.length} voted.${voted < users.length ? ' Everyone must vote before the reveal.' : ''}`;
+          `${selection ? `Your vote: ${selection} · hidden until reveal` : 'Pick a card to vote'} · ${voted} of ${users.length} in.`;
+        const waiting = users.length - voted;
+        revealHint.textContent = revealed ? 'Record the agreed score, then start the next round.' :
+          pendingAction ? 'Waiting for the room…' : waiting ?
+            `Waiting for ${waiting} more ${waiting === 1 ? 'vote' : 'votes'}` : 'Everyone is in. Reveal when ready.';
+        const most = Math.max(1, ...counts.values());
         tally.replaceChildren(...[...counts]
           .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
           .map(([score, count]) => {
             const item = document.createElement('li');
-            item.textContent = `${score}: ${count} ${count === 1 ? 'vote' : 'votes'}`;
+            const value = document.createElement('span');
+            value.className = 'tally-score';
+            value.textContent = score;
+            const separator = document.createElement('span');
+            separator.className = 'visually-hidden';
+            separator.textContent = ': ';
+            const track = document.createElement('span');
+            track.className = 'tally-track';
+            track.setAttribute('aria-hidden', 'true');
+            const bar = document.createElement('span');
+            bar.className = 'tally-bar';
+            bar.style.width = `${count / most * 100}%`;
+            track.append(bar);
+            const total = document.createElement('span');
+            total.className = 'tally-count';
+            total.textContent = `${count} ${count === 1 ? 'vote' : 'votes'}`;
+            item.append(value, separator, track, total);
             return item;
           }));
       }
