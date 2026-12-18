@@ -6,7 +6,7 @@
 
 Planning Poker: a web app for agile estimation. Team members join a shared room, vote privately, reveal votes together and agree an estimate.
 
-- **Frontend** — this repository. The standalone page starts, shares and joins rooms and shows the live participant roster. Voting is not implemented yet.
+- **Frontend** — this repository. The standalone page starts, shares and joins rooms, supports private Fibonacci voting, and shows revealed scores and a tally.
 - **Backend** — separate, existing service. Do not modify or reimplement it. Talk to it only via WebSocket as defined in [docs/api-contract.md](docs/api-contract.md) (read it before any networking work).
 - **Scope** — Epics, stories and acceptance criteria in the GitHub Project backlog are the source of truth for features, UI and behaviour. Don't invent scope.
 
@@ -27,6 +27,8 @@ Full detail in [docs/api-contract.md](docs/api-contract.md); key points:
 - Determine "me" and host status by comparing `welcome.userId` with `state.users[].id` and `state.hostId` (host can change at runtime).
 - A retry after disconnection joins the same room as a new user, with no retained vote or host status. Use the new `welcome` and `state` messages to identify the user and current host.
 - Invite links carry only the `room` query parameter. Keep the entered participant role in the user's tab; never send it to the service or use it to determine host status.
+- Keep the host's Jira link or brief in the browser tab as well. The host shares approved context outside the room; there is no Jira integration.
+- Gate reveal on the current host and all users in the latest nonempty snapshot having voted. The service does not enforce the all-voted rule. Revealed scores and tally follow the live roster.
 - Hide/disable host-only controls for non-hosts, but the server `error` is authoritative. Display names aren't unique; disambiguate by `id`.
 - Handshake failures return HTTP 400 (invalid params) or 403 (room full, 50 users).
 
@@ -34,7 +36,7 @@ Full detail in [docs/api-contract.md](docs/api-contract.md); key points:
 
 | Path | Contents |
 |---|---|
-| `index.html` | Standalone start/join page with inline styles, artwork and WebSocket room client |
+| `index.html` | Standalone room and voting page with inline styles, artwork and WebSocket client |
 | `.github/workflows/pages.yml` | GitHub Actions workflow for publishing the static page |
 | `docs/` | Project docs, incl. the API contract |
 | `.agents/skills/` | Project agent skills: `backlog-assistant` (epics/stories ↔ GitHub Issues/Project via `gh`), `grilling` (stress-test plans), `process-transcripts` (summarise transcripts), `create-pull-request` (branch/PR creation) |
