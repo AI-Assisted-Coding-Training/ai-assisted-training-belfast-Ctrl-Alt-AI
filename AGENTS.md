@@ -6,7 +6,7 @@
 
 Planning Poker: a web app for agile estimation. Team members join a shared room, vote privately, reveal votes together and agree an estimate.
 
-- **Frontend** — this repository. The standalone page starts, shares and joins rooms, supports private Fibonacci voting, and shows revealed scores and a tally. The host can record a final estimate with optional notes for each ticket and copy a summary. These results are kept only in that tab's memory, separate from the tally, and are never sent to the room.
+- **Frontend** — this repository. The standalone page starts, shares and joins rooms, supports private Fibonacci voting, and shows revealed scores and a tally. Participants sit at named seats around a Vegas poker table. Each seat has an avatar chosen from a hash of the user id, so it is the same in every browser. The table dims during voting, shows chip motion for each new vote without its value, and plays a slot-reel animation with a Web Audio jingle at the reveal. These cues come only from `state` snapshot transitions. They respect `prefers-reduced-motion`, and audio failures are ignored. The host can record a final estimate with optional notes for each ticket and copy a summary. These results are kept only in that tab's memory, separate from the tally, and are never sent to the room.
 - **Backend** — separate, existing service. Do not modify or reimplement it. Talk to it only via WebSocket as defined in [docs/api-contract.md](docs/api-contract.md) (read it before any networking work).
 - **Scope** — Epics, stories and acceptance criteria in the GitHub Project backlog are the source of truth for features, UI and behaviour. Don't invent scope.
 
@@ -36,7 +36,7 @@ Full detail in [docs/api-contract.md](docs/api-contract.md); key points:
 
 | Path | Contents |
 |---|---|
-| `index.html` | Standalone room and voting page with inline styles, artwork and WebSocket client |
+| `index.html` | Standalone room and voting page with inline styles, artwork, poker table and WebSocket client |
 | `.github/workflows/pages.yml` | GitHub Actions workflow for publishing the static page |
 | `docs/` | Project docs, incl. the API contract |
 | `.agents/skills/` | Project agent skills: `backlog-assistant` (epics/stories ↔ GitHub Issues/Project via `gh`), `grilling` (stress-test plans), `process-transcripts` (summarise transcripts), `create-pull-request` (branch/PR creation) |
