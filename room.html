@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Invite your team to a Planning Poker room, vote privately and reveal estimates together.">
+  <title>Room · Planning Poker</title>
+  <link rel="preload" href="assets/fonts/outfit/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="room-page">
+  <header>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">&spades;</span> Planning Poker</div>
+    <span class="label">Ctrl / Alt / AI</span>
+  </header>
+
+  <main>
+    <section id="landing" aria-labelledby="headline">
+      <h1 id="headline">Start a session</h1>
+      <p class="intro" id="session-intro">Start a room and share its link to bring your team to the table.</p>
+
+      <form id="session-form" class="panel-form">
+        <fieldset id="session-fields">
+          <label for="display-name">Display name</label>
+          <input id="display-name" autocomplete="nickname" required>
+          <label for="participant-role">Your role (visible only to you)</label>
+          <input id="participant-role" required>
+          <button id="join-button" class="btn-primary" type="submit">Start session</button>
+        </fieldset>
+      </form>
+      <p id="connection-status" role="status"></p>
+      <p id="join-error" role="alert"></p>
+      <a id="start-over" hidden>Start a new session</a>
+    </section>
+
+    <section id="room-bar" class="panel" aria-labelledby="room-heading">
+      <h1 id="room-heading" tabindex="-1">Your room</h1>
+      <div class="invite">
+        <label for="invite-link" class="visually-hidden">Room link to share</label>
+        <input id="invite-link" readonly>
+        <button id="copy-link" type="button">Copy link</button>
+        <button id="toggle-qr" type="button" aria-expanded="false" aria-controls="room-qr">Show QR code</button>
+      </div>
+      <p id="copy-status" role="status"></p>
+      <figure id="room-qr" hidden>
+        <div id="room-qr-code"></div>
+        <figcaption id="room-qr-caption">Scan with a phone camera to open this room's join screen.</figcaption>
+      </figure>
+      <p class="role-note"><strong id="own-role"></strong> · only you see this</p>
+    </section>
+
+    <section class="poker-table dim" id="poker-table" aria-label="Poker table">
+      <svg class="avatar-defs" aria-hidden="true" focusable="false">
+        <symbol id="avatar-dice" viewBox="-20 -20 40 40">
+          <rect x="-14" y="-14" width="28" height="28" rx="6" fill="#fff3e5"/>
+          <g fill="#100b18"><circle cx="-7" cy="-7" r="2.6"/><circle cx="7" cy="-7" r="2.6"/><circle r="2.6"/><circle cx="-7" cy="7" r="2.6"/><circle cx="7" cy="7" r="2.6"/></g>
+        </symbol>
+        <symbol id="avatar-cherry" viewBox="-20 -20 40 40">
+          <path d="M-7 4C-5-6 2-12 10-15M7 5C7-3 8-9 10-15" fill="none" stroke="#7bd88f" stroke-width="2.5"/>
+          <path d="M10-15C4-19-4-17-6-11 0-10 6-11 10-15Z" fill="#7bd88f"/>
+          <circle cx="-7" cy="9" r="7" fill="#ff4f7a"/><circle cx="7" cy="10" r="7" fill="#ff4f7a"/>
+        </symbol>
+        <symbol id="avatar-seven" viewBox="-20 -20 40 40">
+          <text y="13" text-anchor="middle" fill="#ff83cc" font-family="Fraunces, Georgia, serif" font-size="38" font-weight="700">7</text>
+        </symbol>
+        <symbol id="avatar-hat" viewBox="-20 -20 40 40">
+          <rect x="-10" y="-15" width="20" height="23" rx="2" fill="#100b18" stroke="#ffd18b" stroke-width="1.5"/>
+          <rect x="-10" y="1" width="20" height="4" fill="#ff83cc"/>
+          <rect x="-17" y="8" width="34" height="5" rx="2.5" fill="#100b18" stroke="#ffd18b" stroke-width="1.5"/>
+        </symbol>
+        <symbol id="avatar-wheel" viewBox="-20 -20 40 40">
+          <circle r="15" fill="#100b18" stroke="#ffd18b" stroke-width="2"/>
+          <circle r="11" fill="none" stroke="#ff4f7a" stroke-width="6" stroke-dasharray="4.3 4.3"/>
+          <circle r="4" fill="#ffd18b"/>
+        </symbol>
+        <symbol id="avatar-feather" viewBox="-20 -20 40 40">
+          <path d="M13-17C-6-13-13 2-13 15-1 11 13 0 13-17Z" fill="#b970ff"/>
+          <path d="M13-17-13 15" stroke="#fff3e5" stroke-width="1.5"/>
+        </symbol>
+        <symbol id="avatar-horseshoe" viewBox="-20 -20 40 40">
+          <path d="M-10 14V-1a10 10 0 0 1 20 0v15" fill="none" stroke="#ffd18b" stroke-width="6" stroke-linecap="round"/>
+          <g fill="#100b18"><circle cx="-10" cy="8" r="1.2"/><circle cx="-10" cy="0" r="1.2"/><circle cx="10" cy="8" r="1.2"/><circle cx="10" cy="0" r="1.2"/></g>
+        </symbol>
+        <symbol id="avatar-star" viewBox="-20 -20 40 40">
+          <path d="M0-16 4.7-6.5 15.2-4.9 7.6 2.5 9.4 13 0 8-9.4 13-7.6 2.5-15.2-4.9-4.7-6.5Z" fill="#ffd18b" stroke="#ff83cc" stroke-width="1.5"/>
+        </symbol>
+      </svg>
+      <p class="table-stage" id="table-stage"></p>
+      <div class="table-area" aria-hidden="true">
+        <div class="felt"></div>
+        <p class="pot" id="pot"></p>
+        <div class="seats" id="seats"></div>
+        <div class="chips" id="chips"></div>
+      </div>
+      <fieldset id="vote-deck">
+        <legend>Your cards</legend>
+        <div id="vote-cards"></div>
+      </fieldset>
+      <p id="round-status" role="status" tabindex="-1"></p>
+      <p id="round-error" role="alert"></p>
+      <section id="round-results" class="panel" aria-labelledby="tally-heading" hidden>
+        <h3 id="tally-heading">Tally</h3>
+        <ul id="tally"></ul>
+        <p class="hint">Talk through the spread before you record a score.</p>
+      </section>
+      <h3 id="participants-heading" class="visually-hidden">Players</h3>
+      <ul id="participants" aria-labelledby="participants-heading" aria-live="polite"></ul>
+    </section>
+
+    <div class="side">
+      <section id="room-panel" aria-label="Host tools" hidden>
+        <div id="ticket-context" class="panel" hidden>
+          <div class="panel-head"><h3 id="brief-heading">Ticket brief</h3><span class="lock-note">Only in this tab</span></div>
+          <label for="jira-ticket">Jira link or brief</label>
+          <textarea id="jira-ticket" rows="3" autocomplete="off" aria-describedby="ticket-help"></textarea>
+          <p id="ticket-help" class="hint">Share only the approved link or brief in your workshop channel. If someone can't open Jira, screen-share or read it out.</p>
+        </div>
+        <div id="round-controls" class="panel" hidden>
+          <h3>Round</h3>
+          <button id="reveal-votes" class="btn-primary" type="button" aria-describedby="reveal-hint round-status">Reveal votes</button>
+          <button id="reset-round" type="button" aria-describedby="reveal-hint" hidden>Start next round</button>
+          <p id="reveal-hint" class="hint"></p>
+        </div>
+        <form id="record-form" class="panel" aria-labelledby="record-heading" novalidate hidden>
+          <fieldset>
+            <div class="panel-head"><h3 id="record-heading">Record final estimate</h3><span class="lock-note">Only in this tab</span></div>
+            <p id="record-help" class="hint">Record the score the team agreed. It can differ from the most common vote.</p>
+            <label for="ticket-id">Ticket identifier</label>
+            <input id="ticket-id" autocomplete="off" maxlength="64" required>
+            <fieldset id="final-estimate">
+              <legend>Final estimate</legend>
+              <div id="final-cards"></div>
+            </fieldset>
+            <label for="rationale">Rationale (optional)</label>
+            <textarea id="rationale" rows="2"></textarea>
+            <label for="dev-qa-notes">Development/QA notes (optional)</label>
+            <textarea id="dev-qa-notes" rows="2"></textarea>
+            <button class="btn-primary" type="submit">Record estimate</button>
+          </fieldset>
+          <p id="record-status" role="status"></p>
+        </form>
+      </section>
+
+      <section id="recorded-results" class="panel" aria-labelledby="results-heading" hidden>
+        <div class="panel-head"><h3 id="results-heading">Recorded results</h3><button id="copy-results" type="button">Copy results</button></div>
+        <span class="lock-note">Only in this tab</span>
+        <ul id="results-list" class="results-list"></ul>
+        <details class="preview">
+          <summary>Show text to copy</summary>
+          <label for="results-summary">Summary for Jira</label>
+          <textarea id="results-summary" rows="6" readonly></textarea>
+        </details>
+        <p id="copy-results-status" role="status"></p>
+      </section>
+
+      <section id="chip-standings" class="panel" aria-labelledby="standings-heading" hidden>
+        <div class="panel-head"><h3 id="standings-heading">Chip standings</h3><button id="copy-standings" type="button">Copy standings</button></div>
+        <p id="standings-help" class="hint">Chips go to exact matches · only in this tab</p>
+        <ul id="standings" aria-describedby="standings-help"></ul>
+        <details class="preview">
+          <summary>Show text to copy</summary>
+          <label for="standings-summary">Standings summary</label>
+          <textarea id="standings-summary" rows="6" readonly></textarea>
+        </details>
+        <p id="copy-standings-status" role="status"></p>
+        <button id="open-standings" type="button">Open standings tab</button>
+        <p id="open-standings-status" class="hint" role="status"></p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="label">
+    <span>Estimate together. Reveal together.</span>
+  </footer>
+  <script src="assets/js/room.js"></script>
+</body>
+</html>
