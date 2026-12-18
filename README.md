@@ -4,8 +4,8 @@ A web application for agile estimation. Team members join a shared room, vote pr
 
 ## Overview
 
-- **Frontend** — a static page for starting, sharing and joining live Planning Poker rooms.
-- **Backend** — an existing service, maintained separately. The page uses the [WebSocket API contract](docs/api-contract.md) for room membership.
+- **Frontend** — a static page for starting, sharing and joining live Planning Poker rooms, voting privately and revealing estimates.
+- **Backend** — an existing service, maintained separately. The page uses the [WebSocket API contract](docs/api-contract.md) for room membership and voting.
 - **Scope** — features, UI and behaviour are defined in the project backlog. Epics, stories and acceptance criteria are the source of truth for what the application does.
 
 ## Prerequisites
@@ -25,6 +25,11 @@ Preflight check: Copilot Chat must reply to `Hello`.
 To preview the page, open [index.html](index.html) in a modern browser. There is no build or dependency install. Joining a room requires a connection to the live room service.
 
 To invite others, open the hosted page, enter a display name and role, then select **Start session** and share the room link. Teammates open that link and select **Join session** after entering their own details. Everyone in the room sees the participant names, but each entered role stays in that participant's tab and grants no host permissions. Rooms are discarded when everyone leaves.
+
+1. As host, enter a Jira link or brief for your own reference. It stays in your tab. Before voting, share approved context outside the room; screen-share or read the permitted context if anyone cannot access Jira.
+2. Select a Fibonacci card. You can change your vote until reveal. Other participants see only whether you have voted.
+3. Once everyone currently connected has voted, the host can select **Reveal votes**. Use the individual scores and tally to discuss differences. A reconnect counts as a new participant; a departure removes that person's score from the tally.
+4. The host selects **Start next round** to clear votes and results for the next ticket.
 
 ## Project structure
 
