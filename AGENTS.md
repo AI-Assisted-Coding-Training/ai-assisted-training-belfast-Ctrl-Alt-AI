@@ -6,15 +6,19 @@
 
 Planning Poker: a web app for agile estimation. Team members join a shared room, vote privately, reveal votes together and agree an estimate.
 
-- **Frontend** — this repository. The standalone page starts, shares and joins rooms, supports private Fibonacci voting, and shows revealed scores and a tally. Anyone in the room can also show the invite link as a QR code. A small inline byte-mode encoder draws it as SVG, so no library or outside service sees the link. Participants sit at named seats around a Vegas poker table. Each seat has an avatar chosen from a hash of the user id, so it is the same in every browser. The table dims during voting, shows chip motion for each new vote without its value, and plays a slot-reel animation with a Web Audio jingle at the reveal. These cues come only from `state` snapshot transitions. They respect `prefers-reduced-motion`, and audio failures are ignored. The host can record a final estimate with optional notes for each ticket and copy a summary. These results are kept only in that tab's memory, separate from the tally, and are never sent to the room. Recording a ticket also scores it once in a tab-only chip ledger: 100 chips split equally among voters who exactly matched, using votes captured at reveal (kept if the voter leaves) and keyed by participant `id`, never name. Re-recording replaces that ticket's award. The tab shows ranked standings (ties share a rank) with a copyable summary for the host to share outside the room.
+- **Frontend** — this repository. A landing page links to the room page, which starts, shares and joins rooms, supports private Fibonacci voting, and shows revealed scores and a tally. Anyone in the room can also show the invite link as a QR code. A small inline byte-mode encoder draws it as SVG, so no library or outside service sees the link. Participants sit at named seats around a Vegas poker table. Each seat has an avatar chosen from a hash of the user id, so it is the same in every browser. The table dims during voting, shows chip motion for each new vote without its value, and plays a slot-reel animation with a Web Audio jingle at the reveal. These cues come only from `state` snapshot transitions. They respect `prefers-reduced-motion`, and audio failures are ignored. The host can record a final estimate with optional notes for each ticket and copy a summary. These results are kept only in that tab's memory, separate from the tally, and are never sent to the room. Recording a ticket also scores it once in a tab-only chip ledger: 100 chips split equally among voters who exactly matched, using votes captured at reveal (kept if the voter leaves) and keyed by participant `id`, never name. Re-recording replaces that ticket's award. The tab shows ranked standings (ties share a rank) with a copyable summary for the host to share outside the room. The host can also open a standings pop-out for screen-sharing; the room tab sends it only each player's rank, label and chip total via same-origin `postMessage`, never results, notes, the brief, roles or votes.
 - **Backend** — separate, existing service. Do not modify or reimplement it. Talk to it only via WebSocket as defined in [docs/api-contract.md](docs/api-contract.md) (read it before any networking work).
 - **Scope** — Epics, stories and acceptance criteria in the GitHub Project backlog are the source of truth for features, UI and behaviour. Don't invent scope.
 
 ## Architecture
 
-- Build the entire application as a single HTML file containing all HTML, CSS, and JavaScript.
-- Do not use frameworks (such as React), build systems, bundlers, or preprocessors — use plain HTML, CSS, and vanilla JavaScript only.
-- No `package.json`/npm toolchain exists; don't add dependencies or tooling unless asked. Test by opening the HTML file in a browser.
+- A small set of static pages: `index.html` (landing), `room.html` (start/join and the whole live session) and `standings.html` (host's standings pop-out), sharing `assets/css/`, `assets/js/` and `assets/fonts/`.
+- A live session must stay on `room.html`. Room membership is the WebSocket, so navigating the room tab leaves the room, hands host status to someone else for good and wipes the in-memory results. Never add links or navigation out of the live room; anything extra opens in a separate window.
+- Do not use frameworks (such as React), build systems, bundlers, or preprocessors — use plain HTML, CSS, and vanilla JavaScript only. Use classic `<script src>` only (ES modules are blocked on `file://`).
+- Use relative URLs only (no leading `/`): GitHub Pages serves the site under `/ai-assisted-training-belfast-Ctrl-Alt-AI/`.
+- Fonts are self-hosted OFL families (Fraunces, Outfit, JetBrains Mono) in `assets/fonts/<family>/` with each `OFL.txt`; never load fonts from a CDN. System fonts appear only as fallbacks after the custom family, including SVG `font-family` attributes.
+- Pop-out messaging uses `postMessage` with `targetOrigin` `location.origin` (never `'*'`), checks `event.origin` and `event.source` on both sides, validates the message shape and renders with `textContent` only.
+- No `package.json`/npm toolchain exists; don't add dependencies or tooling unless asked. Preview with `python3 -m http.server` from the repository root and open `http://localhost:8000/`. The landing and room pages also open from `file://`, but the standings pop-out needs a server.
 
 ## Backend contract essentials
 
@@ -26,7 +30,7 @@ Full detail in [docs/api-contract.md](docs/api-contract.md); key points:
 - Client → server: `vote` (`value` must be a string, 1–64 chars), `reveal` (host only), `reset` (host only). There is no `leave`; close the socket.
 - Determine "me" and host status by comparing `welcome.userId` with `state.users[].id` and `state.hostId` (host can change at runtime).
 - A retry after disconnection joins the same room as a new user, with no retained vote or host status. Use the new `welcome` and `state` messages to identify the user and current host.
-- Invite links carry only the `room` query parameter. Keep the entered participant role in the user's tab; never send it to the service or use it to determine host status.
+- Invite links point to `room.html` and carry only the `room` query parameter; `index.html?room=…` redirects there for older links. Keep the entered participant role in the user's tab; never send it to the service or use it to determine host status.
 - Keep the host's Jira link or brief in the browser tab as well. The host shares approved context outside the room; there is no Jira integration.
 - Gate reveal on the current host and all users in the latest nonempty snapshot having voted. The service does not enforce the all-voted rule. Revealed scores and tally follow the live roster.
 - Hide/disable host-only controls for non-hosts, but the server `error` is authoritative. Display names aren't unique; disambiguate by `id`.
@@ -36,8 +40,13 @@ Full detail in [docs/api-contract.md](docs/api-contract.md); key points:
 
 | Path | Contents |
 |---|---|
-| `index.html` | Standalone room and voting page with inline styles, artwork, poker table, invite QR encoder and WebSocket client |
-| `.github/workflows/pages.yml` | GitHub Actions workflow for publishing the static page |
+| `index.html` | Landing page: hero, artwork and a link to the room page. Redirects legacy `index.html?room=…` links to `room.html` |
+| `room.html` | Start/join form and the whole live session: invite link and QR code, voting, host controls, recorded results, chip standings and poker table |
+| `standings.html` | Host's chip standings pop-out for screen-sharing, fed by the room tab |
+| `assets/css/` | `fonts.css` (`@font-face` rules) and `styles.css` (shared styles; page-specific additions in marked blocks at the end) |
+| `assets/js/` | `room.js` (room page, WebSocket client and invite QR encoder, with the pop-out bridge at the end) and `standings.js` (pop-out) |
+| `assets/fonts/` | Self-hosted woff2 files for Fraunces, Outfit and JetBrains Mono, each with its `OFL.txt` |
+| `.github/workflows/pages.yml` | GitHub Actions workflow for publishing the static site |
 | `docs/` | Project docs, incl. the API contract |
 | `.agents/skills/` | Project agent skills: `backlog-assistant` (epics/stories ↔ GitHub Issues/Project via `gh`), `grilling` (stress-test plans), `process-transcripts` (summarise transcripts), `create-pull-request` (branch/PR creation) |
 | `.backlog/` | Local ticket Markdown files (git-ignored except `config.json`, which holds project name, organisation and project number) |
@@ -49,7 +58,7 @@ Full detail in [docs/api-contract.md](docs/api-contract.md); key points:
 - Use the `gh` CLI for GitHub operations (issues, PRs, projects).
 - Backlog work (creating/refining/breaking down tickets) goes through the `backlog-assistant` skill, which must never implement code; it only writes ticket files in `.backlog/`.
 - Transcripts: drop files in `transcripts/in/` and use the `process-transcripts` skill.
-- Deployment: the GitHub Pages workflow publishes `index.html` on every push to `main` (and on manual dispatch). It uses separate `build` and `deploy` jobs; the deploy job waits until the `github-pages` artifact is visible before deploying, because the artifacts API can briefly lag behind the upload. The single HTML file must work when served statically (no server-side rewrites; if room IDs go in the URL, use a query param or hash).
+- Deployment: the GitHub Pages workflow publishes every root `*.html` page and the `assets/` folder on every push to `main` (and on manual dispatch). It uses separate `build` and `deploy` jobs; the deploy job waits until the `github-pages` artifact is visible before deploying, because the artifacts API can briefly lag behind the upload. The pages must work when served statically (no server-side rewrites; if room IDs go in the URL, use a query param or hash).
 - Before making any change, including documentation or deployment changes, check out a `feature/CAA-{number}` branch for the work. Use sequential numbers and follow the `create-pull-request` skill when opening a PR.
 - Never commit or push directly to `main`. PRs into `main` must describe what changed and why. Never merge a PR on the user's behalf or enable auto-merge; leave merging to a human reviewer.
 - Don't commit, push or open a PR unless asked. Don't commit secrets.

@@ -24,7 +24,8 @@ jobs:
       - name: Stage the static site
         run: |
           mkdir site
-          cp index.html site/
+          cp ./*.html site/
+          cp -R assets site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
