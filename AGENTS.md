@@ -6,7 +6,7 @@
 
 Planning Poker: a web app for agile estimation. Team members join a shared room, vote privately, reveal votes together and agree an estimate.
 
-- **Frontend** — this repository. The standalone page starts, shares and joins rooms, supports private Fibonacci voting, and shows revealed scores and a tally.
+- **Frontend** — this repository. The standalone page starts, shares and joins rooms, supports private Fibonacci voting, and shows revealed scores and a tally. The host can record a final estimate with optional notes for each ticket and copy a summary. These results are kept only in that tab's memory, separate from the tally, and are never sent to the room.
 - **Backend** — separate, existing service. Do not modify or reimplement it. Talk to it only via WebSocket as defined in [docs/api-contract.md](docs/api-contract.md) (read it before any networking work).
 - **Scope** — Epics, stories and acceptance criteria in the GitHub Project backlog are the source of truth for features, UI and behaviour. Don't invent scope.
 

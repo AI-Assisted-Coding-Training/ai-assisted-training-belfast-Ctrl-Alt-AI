@@ -29,7 +29,8 @@ To invite others, open the hosted page, enter a display name and role, then sele
 1. As host, enter a Jira link or brief for your own reference. It stays in your tab. Before voting, share approved context outside the room; screen-share or read the permitted context if anyone cannot access Jira.
 2. Select a Fibonacci card. You can change your vote until reveal. Other participants see only whether you have voted.
 3. Once everyone currently connected has voted, the host can select **Reveal votes**. Use the individual scores and tally to discuss differences. A reconnect counts as a new participant; a departure removes that person's score from the tally.
-4. The host selects **Start next round** to clear votes and results for the next ticket.
+4. After discussion, the host records the agreed final estimate with the ticket identifier and optional rationale and development/QA notes. It can differ from the most popular vote. Recording the same identifier again replaces that ticket's entry. Results stay in the host's tab for the current page session and are never sent to the room. Copy the summary from **Recorded results** and share it separately.
+5. Confirm the agreed score with participants aloud or in workshop chat, then select **Start next round** to clear the votes and tally for the next ticket. Recorded results are kept.
 
 ## Project structure
 

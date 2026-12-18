@@ -160,6 +160,10 @@
     #vote-cards { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
     #vote-cards button { min-width: 3rem; background: #261425; color: var(--gold); }
     #vote-cards button[aria-pressed="true"] { background: var(--gold); color: #100b18; }
+    #record-form, #recorded-results { margin-top: 1.5rem; }
+    #final-cards { display: flex; flex-wrap: wrap; gap: .5rem; }
+    #final-cards label { display: inline-flex; gap: .3rem; align-items: center; }
+    #final-cards input { width: auto; }
 
     .art {
       display: block;
@@ -233,6 +237,32 @@
           <ul id="tally"></ul>
           <p>Use the scores to discuss differences and invite outliers to explain their estimates.</p>
         </section>
+        <form id="record-form" aria-labelledby="record-heading" novalidate hidden>
+          <fieldset>
+            <h3 id="record-heading">Record final estimate</h3>
+            <p id="record-help">Visible only in this tab. Record the score the team agreed after discussion; it can differ from the most popular vote.</p>
+            <label for="ticket-id">Ticket identifier</label>
+            <input id="ticket-id" autocomplete="off" maxlength="64" required>
+            <fieldset id="final-estimate">
+              <legend>Final estimate</legend>
+              <div id="final-cards"></div>
+            </fieldset>
+            <label for="rationale">Rationale (optional)</label>
+            <textarea id="rationale" rows="2"></textarea>
+            <label for="dev-qa-notes">Development/QA notes (optional)</label>
+            <textarea id="dev-qa-notes" rows="2"></textarea>
+            <button type="submit">Record estimate</button>
+          </fieldset>
+          <p id="record-status" role="status"></p>
+        </form>
+      </section>
+
+      <section id="recorded-results" aria-labelledby="results-heading" hidden>
+        <h3 id="results-heading">Recorded results</h3>
+        <label for="results-summary">Summary for Jira (visible only in this tab)</label>
+        <textarea id="results-summary" rows="6" readonly></textarea>
+        <button id="copy-results" type="button">Copy results</button>
+        <p id="copy-results-status" role="status"></p>
       </section>
     </section>
 
@@ -343,6 +373,26 @@
       return card;
     });
     voteCards.replaceChildren(...cards);
+    const recordForm = document.querySelector('#record-form');
+    const ticketIdInput = document.querySelector('#ticket-id');
+    const rationaleInput = document.querySelector('#rationale');
+    const notesInput = document.querySelector('#dev-qa-notes');
+    const recordStatus = document.querySelector('#record-status');
+    const recordedResults = document.querySelector('#recorded-results');
+    const resultsSummary = document.querySelector('#results-summary');
+    const copyResultsStatus = document.querySelector('#copy-results-status');
+    document.querySelector('#final-cards').replaceChildren(...fibonacci.map((value) => {
+      const label = document.createElement('label');
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'final-estimate';
+      radio.value = value;
+      radio.required = true;
+      label.append(radio, value);
+      return label;
+    }));
+    // Results stay in this tab's memory for the current session only and are never sent to the room.
+    const recordedTickets = new Map();
     const startUrl = new URL(window.location.href);
     const roomParams = startUrl.searchParams.getAll('room');
     let roomId = roomParams[0];
@@ -373,6 +423,45 @@
       } catch {
         inviteLink.select();
         copyStatus.textContent = 'Could not copy automatically. Copy the selected link to share it.';
+      }
+    });
+
+    ticketIdInput.addEventListener('input', () => ticketIdInput.setCustomValidity(''));
+
+    recordForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const ticket = ticketIdInput.value.trim();
+      ticketIdInput.setCustomValidity(ticket ? '' : 'Enter the ticket identifier.');
+      if (!recordForm.reportValidity()) return;
+
+      const estimate = recordForm.elements['final-estimate'].value;
+      const key = ticket.toLowerCase();
+      const updated = recordedTickets.has(key);
+      recordedTickets.set(key, {
+        ticket,
+        estimate,
+        rationale: rationaleInput.value.trim(),
+        notes: notesInput.value.trim(),
+      });
+      resultsSummary.value = [...recordedTickets.values()].map(({ ticket, estimate, rationale, notes }) => [
+        `${ticket}: ${estimate}`,
+        rationale && `Rationale: ${rationale}`,
+        notes && `Development/QA notes: ${notes}`,
+      ].filter(Boolean).join('\n')).join('\n\n');
+      recordedResults.hidden = false;
+      copyResultsStatus.textContent = '';
+      recordStatus.textContent = `${updated ? 'Updated' : 'Recorded'} ${ticket}: ${estimate}. ` +
+        'Confirm the agreed score with participants aloud or in workshop chat before starting the next round, ' +
+        'then share the copied summary separately.';
+    });
+
+    document.querySelector('#copy-results').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(resultsSummary.value);
+        copyResultsStatus.textContent = 'Results copied.';
+      } catch {
+        resultsSummary.select();
+        copyResultsStatus.textContent = 'Could not copy automatically. Copy the selected results.';
       }
     });
 
@@ -472,6 +561,7 @@
         resetRound.hidden = !revealed;
         resetRound.disabled = Boolean(pendingAction);
         roundResults.hidden = !revealed;
+        recordForm.hidden = !isHost || !revealed;
         const voted = users.filter((user) => user.hasVoted).length;
         roundStatus.textContent = revealed ? 'Votes revealed. Voting is locked until the next round.' :
           `${voted} of ${users.length} voted.${voted < users.length ? ' Everyone must vote before the reveal.' : ''}`;
@@ -567,6 +657,10 @@
             previousSelection = undefined;
             pendingAction = undefined;
             roundError.textContent = '';
+            if (!revealed) {
+              recordForm.reset();
+              recordStatus.textContent = '';
+            }
           }
           snapshot = message;
           renderRound();
