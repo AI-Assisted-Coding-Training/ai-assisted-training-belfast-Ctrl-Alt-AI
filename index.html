@@ -156,6 +156,20 @@
     #join-error, #round-error { color: var(--pink); }
     #room-panel { overflow-wrap: anywhere; }
     #invite-link { margin-block: .4rem; }
+    #room-qr { margin: 1rem 0 0; }
+    #room-qr svg {
+      display: block;
+      width: min(100%, 20rem);
+      height: auto;
+      border-radius: .45rem;
+      shape-rendering: crispEdges;
+    }
+    #room-qr:not([hidden]) { animation: qr-in .2s ease-out; }
+    #room-qr figcaption { margin-top: .5rem; color: var(--muted); }
+    @keyframes qr-in { from { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      #room-qr:not([hidden]) { animation: none; }
+    }
     #ticket-context { margin-top: 1.5rem; }
     #vote-cards { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
     #vote-cards button { min-width: 3rem; background: #261425; color: var(--gold); }
@@ -345,6 +359,11 @@
         <label for="invite-link">Share this room link</label>
         <input id="invite-link" readonly>
         <button id="copy-link" type="button">Copy link</button>
+        <button id="toggle-qr" type="button" aria-expanded="false" aria-controls="room-qr">Show QR code</button>
+        <figure id="room-qr" hidden>
+          <div id="room-qr-code"></div>
+          <figcaption id="room-qr-caption">Scan with a phone camera to open this room's join screen.</figcaption>
+        </figure>
         <p id="copy-status" role="status"></p>
         <p>Your role: <strong id="own-role"></strong></p>
         <div id="ticket-context" hidden>
@@ -802,6 +821,278 @@
       }
     });
 
+    // Byte-mode QR encoder at error correction level M, built from ISO/IEC 18004 so the link never leaves the page.
+    function qrMatrix(text) {
+      const eccPerBlock = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26,
+        28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28];
+      const blockCount = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21,
+        23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49];
+      const bytes = new TextEncoder().encode(text);
+      const rawModules = (ver) => {
+        let modules = (16 * ver + 128) * ver + 64;
+        if (ver >= 2) {
+          const align = Math.floor(ver / 7) + 2;
+          modules -= (25 * align - 10) * align - 55;
+          if (ver >= 7) modules -= 36;
+        }
+        return modules;
+      };
+      const dataCapacity = (ver) => Math.floor(rawModules(ver) / 8) - eccPerBlock[ver] * blockCount[ver];
+
+      let version = 1;
+      while (4 + (version < 10 ? 8 : 16) + bytes.length * 8 > dataCapacity(version) * 8) {
+        if (++version > 40) throw new RangeError('Text is too long for a QR code.');
+      }
+
+      const bits = [];
+      const put = (value, length) => {
+        for (let i = length - 1; i >= 0; i--) bits.push((value >>> i) & 1);
+      };
+      put(4, 4);
+      put(bytes.length, version < 10 ? 8 : 16);
+      for (const byte of bytes) put(byte, 8);
+      const capacityBits = dataCapacity(version) * 8;
+      put(0, Math.min(4, capacityBits - bits.length));
+      put(0, (8 - bits.length % 8) % 8);
+      const data = [];
+      for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((byte, bit) => byte << 1 | bit, 0));
+      for (let pad = 0xec; data.length < capacityBits / 8; pad ^= 0xec ^ 0x11) data.push(pad);
+
+      const gfMultiply = (x, y) => {
+        let z = 0;
+        for (let i = 7; i >= 0; i--) {
+          z = (z << 1) ^ ((z >>> 7) * 0x11d);
+          z ^= ((y >>> i) & 1) * x;
+        }
+        return z;
+      };
+      const eccLength = eccPerBlock[version];
+      const divisor = new Array(eccLength).fill(0);
+      divisor[eccLength - 1] = 1;
+      for (let i = 0, root = 1; i < eccLength; i++, root = gfMultiply(root, 2)) {
+        for (let j = 0; j < eccLength; j++) {
+          divisor[j] = gfMultiply(divisor[j], root);
+          if (j + 1 < eccLength) divisor[j] ^= divisor[j + 1];
+        }
+      }
+      const remainder = (block) => {
+        const result = new Array(eccLength).fill(0);
+        for (const byte of block) {
+          const factor = byte ^ result.shift();
+          result.push(0);
+          divisor.forEach((coefficient, i) => { result[i] ^= gfMultiply(coefficient, factor); });
+        }
+        return result;
+      };
+
+      const blocks = blockCount[version];
+      const rawCodewords = Math.floor(rawModules(version) / 8);
+      const shortBlocks = blocks - rawCodewords % blocks;
+      const shortLength = Math.floor(rawCodewords / blocks);
+      const split = [];
+      for (let i = 0, offset = 0; i < blocks; i++) {
+        const block = data.slice(offset, offset + shortLength - eccLength + (i < shortBlocks ? 0 : 1));
+        offset += block.length;
+        const ecc = remainder(block);
+        if (i < shortBlocks) block.push(0);
+        split.push(block.concat(ecc));
+      }
+      const codewords = [];
+      for (let i = 0; i < split[0].length; i++) {
+        split.forEach((block, j) => {
+          if (i !== shortLength - eccLength || j >= shortBlocks) codewords.push(block[i]);
+        });
+      }
+
+      const size = version * 4 + 17;
+      const modules = Array.from({ length: size }, () => new Array(size).fill(false));
+      const reserved = Array.from({ length: size }, () => new Array(size).fill(false));
+      const set = (x, y, dark) => {
+        modules[y][x] = dark;
+        reserved[y][x] = true;
+      };
+      for (let i = 0; i < size; i++) {
+        set(6, i, i % 2 === 0);
+        set(i, 6, i % 2 === 0);
+      }
+      for (const [cx, cy] of [[3, 3], [size - 4, 3], [3, size - 4]]) {
+        for (let dy = -4; dy <= 4; dy++) {
+          for (let dx = -4; dx <= 4; dx++) {
+            const x = cx + dx;
+            const y = cy + dy;
+            const ring = Math.max(Math.abs(dx), Math.abs(dy));
+            if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, ring !== 2 && ring !== 4);
+          }
+        }
+      }
+      if (version > 1) {
+        const count = Math.floor(version / 7) + 2;
+        const step = version === 32 ? 26 : Math.ceil((version * 4 + 4) / (count * 2 - 2)) * 2;
+        const positions = [6];
+        for (let pos = size - 7; positions.length < count; pos -= step) positions.splice(1, 0, pos);
+        positions.forEach((cx, i) => positions.forEach((cy, j) => {
+          if ((i === 0 && j === 0) || (i === 0 && j === count - 1) || (i === count - 1 && j === 0)) return;
+          for (let dy = -2; dy <= 2; dy++) {
+            for (let dx = -2; dx <= 2; dx++) set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+          }
+        }));
+      }
+      const drawFormat = (mask) => {
+        const value = mask;
+        let rem = value;
+        for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+        const format = (value << 10 | rem) ^ 0x5412;
+        const bit = (i) => ((format >>> i) & 1) === 1;
+        for (let i = 0; i <= 5; i++) set(8, i, bit(i));
+        set(8, 7, bit(6));
+        set(8, 8, bit(7));
+        set(7, 8, bit(8));
+        for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+        for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i));
+        for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i));
+        set(8, size - 8, true);
+      };
+      drawFormat(0);
+      if (version >= 7) {
+        let rem = version;
+        for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+        const versionBits = version << 12 | rem;
+        for (let i = 0; i < 18; i++) {
+          const dark = ((versionBits >>> i) & 1) === 1;
+          const a = size - 11 + i % 3;
+          const b = Math.floor(i / 3);
+          set(a, b, dark);
+          set(b, a, dark);
+        }
+      }
+
+      for (let right = size - 1, i = 0; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (let vert = 0; vert < size; vert++) {
+          for (let j = 0; j < 2; j++) {
+            const x = right - j;
+            const y = ((right + 1) & 2) === 0 ? size - 1 - vert : vert;
+            if (!reserved[y][x] && i < codewords.length * 8) {
+              modules[y][x] = ((codewords[i >>> 3] >>> (7 - (i & 7))) & 1) === 1;
+              i++;
+            }
+          }
+        }
+      }
+
+      const maskTests = [
+        (x, y) => (x + y) % 2 === 0,
+        (x, y) => y % 2 === 0,
+        (x) => x % 3 === 0,
+        (x, y) => (x + y) % 3 === 0,
+        (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0,
+        (x, y) => x * y % 2 + x * y % 3 === 0,
+        (x, y) => (x * y % 2 + x * y % 3) % 2 === 0,
+        (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0,
+      ];
+      const applyMask = (mask) => {
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            if (!reserved[y][x] && maskTests[mask](x, y)) modules[y][x] = !modules[y][x];
+          }
+        }
+      };
+      const finderLike = [[1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1]];
+      const penalty = () => {
+        let score = 0;
+        let dark = 0;
+        const read = [(a, b) => modules[a][b], (a, b) => modules[b][a]];
+        for (const at of read) {
+          for (let a = 0; a < size; a++) {
+            let run = 1;
+            for (let b = 0; b < size; b++) {
+              if (b > 0 && at(a, b) === at(a, b - 1)) {
+                run++;
+                if (run === 5) score += 3;
+                else if (run > 5) score++;
+              } else {
+                run = 1;
+              }
+              if (b <= size - 11 && finderLike.some((pattern) => pattern.every((bit, k) => at(a, b + k) === (bit === 1)))) {
+                score += 40;
+              }
+            }
+          }
+        }
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            if (modules[y][x]) dark++;
+            if (x < size - 1 && y < size - 1 && modules[y][x] === modules[y][x + 1] &&
+                modules[y][x] === modules[y + 1][x] && modules[y][x] === modules[y + 1][x + 1]) score += 3;
+          }
+        }
+        const total = size * size;
+        return score + Math.max(0, Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
+      };
+      let bestMask = 0;
+      let bestScore = Infinity;
+      for (let mask = 0; mask < 8; mask++) {
+        applyMask(mask);
+        drawFormat(mask);
+        const score = penalty();
+        if (score < bestScore) {
+          bestMask = mask;
+          bestScore = score;
+        }
+        applyMask(mask);
+      }
+      applyMask(bestMask);
+      drawFormat(bestMask);
+      return modules;
+    }
+
+    function qrSvg(text, label) {
+      const modules = qrMatrix(text);
+      const quiet = 4;
+      const span = modules.length + quiet * 2;
+      const svgNs = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNs, 'svg');
+      svg.setAttribute('viewBox', `0 0 ${span} ${span}`);
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', label);
+      const background = document.createElementNS(svgNs, 'rect');
+      background.setAttribute('width', span);
+      background.setAttribute('height', span);
+      background.setAttribute('fill', '#ffffff');
+      const path = document.createElementNS(svgNs, 'path');
+      let d = '';
+      modules.forEach((row, y) => row.forEach((dark, x) => {
+        if (dark) d += `M${x + quiet} ${y + quiet}h1v1h-1z`;
+      }));
+      path.setAttribute('d', d);
+      path.setAttribute('fill', '#000000');
+      svg.append(background, path);
+      return svg;
+    }
+
+    const toggleQr = document.querySelector('#toggle-qr');
+    const roomQr = document.querySelector('#room-qr');
+    const roomQrCode = document.querySelector('#room-qr-code');
+
+    function showRoomQr(show) {
+      if (show) {
+        try {
+          roomQrCode.replaceChildren(qrSvg(inviteLink.value, `QR code for the room link ${inviteLink.value}`));
+        } catch {
+          roomQrCode.replaceChildren();
+          copyStatus.textContent = 'Could not create a QR code for this link. Share the room link instead.';
+          show = false;
+        }
+      } else {
+        roomQrCode.replaceChildren();
+      }
+      roomQr.hidden = !show;
+      toggleQr.setAttribute('aria-expanded', String(show));
+      toggleQr.textContent = show ? 'Hide QR code' : 'Show QR code';
+    }
+
+    toggleQr.addEventListener('click', () => showRoomQr(roomQr.hidden));
+
     ticketIdInput.addEventListener('input', () => ticketIdInput.setCustomValidity(''));
 
     recordForm.addEventListener('submit', (event) => {
@@ -1113,6 +1404,7 @@
             const shareUrl = new URL(startUrl);
             shareUrl.searchParams.set('room', roomId);
             inviteLink.value = shareUrl.href;
+            showRoomQr(false);
             copyStatus.textContent = '';
             ownRole.textContent = role;
             form.hidden = true;
