@@ -173,6 +173,130 @@
 
     .footer-accent { color: var(--gold); }
 
+    .poker-table { display: none; min-width: 0; align-self: start; position: sticky; top: 1rem; }
+    main.in-room .art { display: none; }
+    main.in-room .poker-table { display: block; }
+    .avatar-defs { position: absolute; width: 0; height: 0; }
+
+    .table-stage {
+      margin: 0 0 .5rem;
+      text-align: center;
+      color: var(--gold);
+      font: 650 .85rem/1.5 var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .table-area { position: relative; margin: 3rem 2.75rem; aspect-ratio: 16 / 10; }
+
+    .felt {
+      position: absolute;
+      inset: 0;
+      border: .7rem solid #4a2a1c;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 40%, #1f7a4f, #0d3b28 75%);
+      box-shadow: 0 0 0 2px var(--gold), 0 0 3.5rem #ffd18b80;
+      transition: filter .8s, box-shadow .8s;
+    }
+
+    .poker-table.dim .felt {
+      filter: brightness(.45) saturate(.7);
+      box-shadow: 0 0 0 2px #8a6a45, 0 0 1rem #0009;
+    }
+
+    .seats, .chips { position: absolute; inset: 0; }
+
+    .pot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      margin: 0;
+      padding: .3rem .7rem;
+      border: 1px solid var(--gold);
+      border-radius: .4rem;
+      color: var(--gold);
+      background: #100b18cc;
+      font: 700 .8rem/1.4 var(--mono);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .poker-table.spinning .pot { color: #100b18; background: var(--gold); animation: marquee .3s steps(2) infinite; }
+    @keyframes marquee { 50% { box-shadow: 0 0 1.5rem var(--pink); } }
+
+    .seat {
+      position: absolute;
+      display: grid;
+      justify-items: center;
+      gap: .15rem;
+      width: var(--seat, 5.5rem);
+      transform: translate(-50%, -50%);
+      font-size: var(--seat-font, .8rem);
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    .poker-table[data-size="medium"] { --seat: 4.2rem; --avatar: 2.1rem; --seat-font: .7rem; }
+    .poker-table[data-size="small"] { --seat: 3rem; --avatar: 1.4rem; --seat-font: .6rem; }
+
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: var(--avatar, 2.8rem);
+      aspect-ratio: 1;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      background: #261425;
+    }
+
+    .avatar svg { width: 72%; height: 72%; }
+
+    .seat-name, .seat-state {
+      max-width: 100%;
+      padding: 0 .35rem;
+      border-radius: .3rem;
+      background: #100b18d9;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .seat-state { color: var(--muted); font-family: var(--mono); }
+    .seat.voted .seat-state { color: var(--gold); }
+    .seat.voted .seat-state::before {
+      content: "";
+      display: inline-block;
+      width: .6em;
+      height: .6em;
+      margin-right: .3em;
+      border-radius: 50%;
+      background: var(--pink);
+      box-shadow: inset 0 0 0 .12em #fff3e5;
+    }
+    .seat-state.score { color: #100b18; background: var(--gold); font-weight: 800; }
+
+    .reel { display: inline-block; height: 1.3em; overflow: hidden; vertical-align: bottom; }
+    .strip { display: block; animation: spin both cubic-bezier(.15, .6, .3, 1); }
+    .strip span { display: block; height: 1.3em; }
+    @keyframes spin { from { transform: translateY(calc(-1.3em * var(--steps))); } }
+
+    .chip {
+      position: absolute;
+      width: 1.1rem;
+      aspect-ratio: 1;
+      border: 2px solid #fff3e5;
+      border-radius: 50%;
+      background: repeating-conic-gradient(var(--pink) 0 30deg, #fff3e5 0 60deg);
+      box-shadow: inset 0 0 0 .2rem var(--pink);
+      transform: translate(-50%, -50%);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .poker-table *, .poker-table *::before { animation: none !important; transition: none !important; }
+    }
+
     @media (max-width: 46rem) {
       main { grid-template-columns: minmax(0, 1fr); }
       .art { max-width: 32rem; justify-self: center; }
@@ -333,6 +457,51 @@
       <path d="M33 409h534" stroke="url(#strip)" stroke-width="3"/>
       <text x="300" y="445" text-anchor="middle" fill="#dcc4e1" font-family="monospace" font-size="13" letter-spacing="3">THE ESTIMATION TABLE</text>
     </svg>
+
+    <section class="poker-table dim" id="poker-table" aria-label="Poker table">
+      <svg class="avatar-defs" aria-hidden="true" focusable="false">
+        <symbol id="avatar-dice" viewBox="-20 -20 40 40">
+          <rect x="-14" y="-14" width="28" height="28" rx="6" fill="#fff3e5"/>
+          <g fill="#100b18"><circle cx="-7" cy="-7" r="2.6"/><circle cx="7" cy="-7" r="2.6"/><circle r="2.6"/><circle cx="-7" cy="7" r="2.6"/><circle cx="7" cy="7" r="2.6"/></g>
+        </symbol>
+        <symbol id="avatar-cherry" viewBox="-20 -20 40 40">
+          <path d="M-7 4C-5-6 2-12 10-15M7 5C7-3 8-9 10-15" fill="none" stroke="#7bd88f" stroke-width="2.5"/>
+          <path d="M10-15C4-19-4-17-6-11 0-10 6-11 10-15Z" fill="#7bd88f"/>
+          <circle cx="-7" cy="9" r="7" fill="#ff4f7a"/><circle cx="7" cy="10" r="7" fill="#ff4f7a"/>
+        </symbol>
+        <symbol id="avatar-seven" viewBox="-20 -20 40 40">
+          <text y="13" text-anchor="middle" fill="#ff83cc" font-family="Georgia, serif" font-size="38" font-weight="700">7</text>
+        </symbol>
+        <symbol id="avatar-hat" viewBox="-20 -20 40 40">
+          <rect x="-10" y="-15" width="20" height="23" rx="2" fill="#100b18" stroke="#ffd18b" stroke-width="1.5"/>
+          <rect x="-10" y="1" width="20" height="4" fill="#ff83cc"/>
+          <rect x="-17" y="8" width="34" height="5" rx="2.5" fill="#100b18" stroke="#ffd18b" stroke-width="1.5"/>
+        </symbol>
+        <symbol id="avatar-wheel" viewBox="-20 -20 40 40">
+          <circle r="15" fill="#100b18" stroke="#ffd18b" stroke-width="2"/>
+          <circle r="11" fill="none" stroke="#ff4f7a" stroke-width="6" stroke-dasharray="4.3 4.3"/>
+          <circle r="4" fill="#ffd18b"/>
+        </symbol>
+        <symbol id="avatar-feather" viewBox="-20 -20 40 40">
+          <path d="M13-17C-6-13-13 2-13 15-1 11 13 0 13-17Z" fill="#b970ff"/>
+          <path d="M13-17-13 15" stroke="#fff3e5" stroke-width="1.5"/>
+        </symbol>
+        <symbol id="avatar-horseshoe" viewBox="-20 -20 40 40">
+          <path d="M-10 14V-1a10 10 0 0 1 20 0v15" fill="none" stroke="#ffd18b" stroke-width="6" stroke-linecap="round"/>
+          <g fill="#100b18"><circle cx="-10" cy="8" r="1.2"/><circle cx="-10" cy="0" r="1.2"/><circle cx="10" cy="8" r="1.2"/><circle cx="10" cy="0" r="1.2"/></g>
+        </symbol>
+        <symbol id="avatar-star" viewBox="-20 -20 40 40">
+          <path d="M0-16 4.7-6.5 15.2-4.9 7.6 2.5 9.4 13 0 8-9.4 13-7.6 2.5-15.2-4.9-4.7-6.5Z" fill="#ffd18b" stroke="#ff83cc" stroke-width="1.5"/>
+        </symbol>
+      </svg>
+      <p class="table-stage" id="table-stage"></p>
+      <div class="table-area" aria-hidden="true">
+        <div class="felt"></div>
+        <p class="pot" id="pot"></p>
+        <div class="seats" id="seats"></div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </section>
   </main>
 
   <footer class="label">
@@ -363,6 +532,137 @@
     const resetRound = document.querySelector('#reset-round');
     const roundResults = document.querySelector('#round-results');
     const tally = document.querySelector('#tally');
+    const page = document.querySelector('main');
+    const pokerTable = document.querySelector('#poker-table');
+    const tableStage = document.querySelector('#table-stage');
+    const pot = document.querySelector('#pot');
+    const seats = document.querySelector('#seats');
+    const chips = document.querySelector('#chips');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const avatars = [
+      ['dice', 'Lucky dice'], ['cherry', 'Cherry pair'], ['seven', 'Neon seven'], ['hat', 'High roller hat'],
+      ['wheel', 'Roulette wheel'], ['feather', 'Showgirl feather'], ['horseshoe', 'Lucky horseshoe'], ['star', 'Marquee star'],
+    ];
+    const spinBase = 1500;
+    const spinStagger = 120;
+    const spinLength = spinBase + spinStagger * 7;
+    let audio;
+
+    // Hash the server-issued user id so every browser shows the same random avatar for a participant.
+    function avatarFor(id) {
+      let hash = 2166136261;
+      for (const char of id) hash = Math.imul(hash ^ char.codePointAt(0), 16777619);
+      return avatars[(hash >>> 0) % avatars.length];
+    }
+
+    function playRevealSound() {
+      try {
+        // A context the browser has not unlocked stays silent rather than playing late.
+        if (!audio || audio.state !== 'running') {
+          audio?.resume().catch(() => {});
+          return;
+        }
+        const start = audio.currentTime + .05;
+        const tone = (frequency, at, length, type, volume) => {
+          const oscillator = audio.createOscillator();
+          const gain = audio.createGain();
+          oscillator.type = type;
+          oscillator.frequency.value = frequency;
+          gain.gain.setValueAtTime(volume, at);
+          gain.gain.exponentialRampToValueAtTime(.0001, at + length);
+          oscillator.connect(gain).connect(audio.destination);
+          oscillator.start(at);
+          oscillator.stop(at + length);
+        };
+        for (let i = 0; i < 15; i++) tone(520 + (i % 3) * 130, start + i * .09, .05, 'square', .04);
+        tone(880, start + 1.4, 1, 'sine', .2);
+        tone(1320, start + 1.5, 1, 'sine', .14);
+      } catch {
+        // Sound is decorative; the reveal works without it.
+      }
+    }
+
+    function flyChip(id) {
+      const seat = [...seats.children].find((element) => element.dataset.id === id);
+      if (!seat || reduceMotion.matches) return;
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chips.append(chip);
+      chip.animate([
+        { left: seat.style.left, top: seat.style.top },
+        { left: '50%', top: '50%', opacity: .3 },
+      ], { duration: 700, easing: 'cubic-bezier(.3, .7, .4, 1)', fill: 'forwards' })
+        .finished.finally(() => chip.remove());
+    }
+
+    function renderTable(entries, revealed, userId, revealedAt) {
+      const own = Math.max(0, entries.findIndex(({ user }) => user.id === userId));
+      const voted = entries.filter(({ user }) => user.hasVoted).length;
+      const elapsed = performance.now() - revealedAt;
+      const spinning = revealed && !reduceMotion.matches && elapsed < spinLength;
+      pokerTable.classList.toggle('dim', !revealed);
+      pokerTable.classList.toggle('spinning', spinning);
+      pokerTable.dataset.size = entries.length > 16 ? 'small' : entries.length > 8 ? 'medium' : '';
+      tableStage.textContent = revealed ? 'Lights up · Votes revealed' :
+        `Lights down · Voting · ${voted} of ${entries.length} voted`;
+      pot.textContent = revealed ? (spinning ? 'Cards up!' : 'Votes revealed') :
+        `Pot · ${voted} ${voted === 1 ? 'chip' : 'chips'}`;
+      seats.replaceChildren(...entries.map(({ user, label, score }, index) => {
+        // Seat the current user at the bottom of the table and everyone else around the oval.
+        const angle = Math.PI / 2 + (index - own) * 2 * Math.PI / entries.length;
+        const seat = document.createElement('div');
+        seat.className = 'seat';
+        seat.dataset.id = user.id;
+        seat.style.left = `${50 + 50 * Math.cos(angle)}%`;
+        seat.style.top = `${50 + 50 * Math.sin(angle)}%`;
+        const [avatarId, avatarName] = avatarFor(user.id);
+        seat.title = `${label}, ${avatarName}`;
+        const avatar = document.createElement('span');
+        avatar.className = 'avatar';
+        const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        use.setAttribute('href', `#avatar-${avatarId}`);
+        icon.append(use);
+        avatar.append(icon);
+        const name = document.createElement('span');
+        name.className = 'seat-name';
+        name.textContent = label;
+        const state = document.createElement('span');
+        state.className = 'seat-state';
+        if (!revealed) {
+          seat.classList.toggle('voted', user.hasVoted);
+          state.textContent = user.hasVoted ? 'Voted' : 'Thinking';
+        } else if (score === undefined) {
+          state.textContent = 'No vote';
+        } else {
+          state.classList.add('score');
+          const duration = spinBase + spinStagger * (index % 8);
+          if (spinning && elapsed < duration) {
+            // The final score is first in the strip, so it shows if the animation is skipped.
+            const values = [score, ...Array.from({ length: 12 }, (_, step) => fibonacci[(step * 7 + index * 3) % fibonacci.length])];
+            const reel = document.createElement('span');
+            reel.className = 'reel';
+            const strip = document.createElement('span');
+            strip.className = 'strip';
+            strip.style.setProperty('--steps', values.length - 1);
+            strip.style.animationDuration = `${duration}ms`;
+            strip.style.animationDelay = `${-elapsed}ms`;
+            strip.append(...values.map((value) => {
+              const item = document.createElement('span');
+              item.textContent = value;
+              return item;
+            }));
+            reel.append(strip);
+            state.append(reel);
+          } else {
+            state.textContent = score;
+          }
+        }
+        seat.append(avatar, name, state);
+        return seat;
+      }));
+    }
+
     const fibonacci = ['0', '1', '2', '3', '5', '8', '13', '21', '34', '55', '89'];
     const cards = fibonacci.map((value) => {
       const card = document.createElement('button');
@@ -491,6 +791,13 @@
         roomId = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
       }
 
+      try {
+        // Created during the join click so browsers allow the reveal sound later.
+        audio ??= new AudioContext();
+      } catch {
+        audio = undefined;
+      }
+
       const endpoint = new URL('wss://planning-poker-backend-ymq7.onrender.com/ws');
       endpoint.search = new URLSearchParams({ room: roomId, name });
 
@@ -505,6 +812,7 @@
       let selection;
       let previousSelection;
       let pendingAction;
+      let revealedAt = -Infinity;
 
       function fail(message) {
         if (failed) return;
@@ -512,6 +820,8 @@
         clearTimeout(timeout);
         socket?.close();
         activeRound = undefined;
+        page.classList.remove('in-room');
+        chips.replaceChildren();
         status.textContent = '';
         roomPanel.hidden = true;
         form.hidden = false;
@@ -533,22 +843,26 @@
         const counts = new Map();
         for (const { name } of users) names.set(name, (names.get(name) ?? 0) + 1);
         const duplicates = new Map();
-        participants.replaceChildren(...users.map((user) => {
-          const item = document.createElement('li');
-          const { id, name, hasVoted } = user;
-          let displayName = name;
+        const entries = users.map((user) => {
+          const { id, name } = user;
+          let label = name;
           if (names.get(name) > 1) {
             const number = (duplicates.get(name) ?? 0) + 1;
             duplicates.set(name, number);
-            displayName += ` #${number}`;
+            label += ` #${number}`;
           }
           const labels = [id === userId ? 'you' : '', id === hostId ? 'host' : ''].filter(Boolean);
-          if (labels.length) displayName += ` (${labels.join(', ')})`;
+          if (labels.length) label += ` (${labels.join(', ')})`;
           const score = revealed && Object.hasOwn(votes, id) ? votes[id] : undefined;
           if (score !== undefined) counts.set(score, (counts.get(score) ?? 0) + 1);
-          item.textContent = `${displayName}: ${revealed ? score ?? 'No vote' : hasVoted ? 'Voted' : 'Not voted'}`;
+          return { user, label, score };
+        });
+        participants.replaceChildren(...entries.map(({ user, label, score }) => {
+          const item = document.createElement('li');
+          item.textContent = `${label}: ${revealed ? score ?? 'No vote' : user.hasVoted ? 'Voted' : 'Not voted'}`;
           return item;
         }));
+        renderTable(entries, revealed, userId, revealedAt);
 
         ticketContext.hidden = !isHost;
         voteDeck.disabled = revealed || Boolean(pendingAction);
@@ -652,6 +966,10 @@
             return;
           }
 
+          const previousVotes = snapshot && !snapshot.revealed && !revealed ?
+            new Map(snapshot.users.map((user) => [user.id, user.hasVoted])) : undefined;
+          const justRevealed = snapshot && !snapshot.revealed && revealed;
+          if (justRevealed) revealedAt = performance.now();
           if (snapshot && snapshot.revealed !== revealed) {
             selection = revealed && Object.hasOwn(votes, userId) ? votes[userId] : undefined;
             previousSelection = undefined;
@@ -664,10 +982,20 @@
           }
           snapshot = message;
           renderRound();
+          for (const user of users) {
+            if (user.hasVoted && previousVotes?.get(user.id) === false) flyChip(user.id);
+          }
+          if (justRevealed) {
+            playRevealSound();
+            setTimeout(() => {
+              if (!failed) renderRound();
+            }, spinLength);
+          }
 
           if (!joined) {
             joined = true;
             activeRound = { send };
+            page.classList.add('in-room');
             roundError.textContent = '';
             clearTimeout(timeout);
             const shareUrl = new URL(startUrl);

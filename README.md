@@ -26,6 +26,8 @@ To preview the page, open [index.html](index.html) in a modern browser. There is
 
 To invite others, open the hosted page, enter a display name and role, then select **Start session** and share the room link. Teammates open that link and select **Join session** after entering their own details. Everyone in the room sees the participant names, but each entered role stays in that participant's tab and grants no host permissions. Rooms are discarded when everyone leaves.
 
+In the room, each participant sits at a named seat at a Vegas poker table with a randomly assigned avatar, which is the same in every browser. The lights stay dimmed while people think and vote. A blank chip slides into the pot when someone votes, without showing the value. At the reveal, the seats spin like slot-machine reels and a short jingle plays, then the final scores stay on the seats. A text stage label, the participant list and the tally show the same information without motion or sound. Motion is skipped when the browser requests reduced motion, and the reveal still works if audio is blocked.
+
 1. As host, enter a Jira link or brief for your own reference. It stays in your tab. Before voting, share approved context outside the room; screen-share or read the permitted context if anyone cannot access Jira.
 2. Select a Fibonacci card. You can change your vote until reveal. Other participants see only whether you have voted.
 3. Once everyone currently connected has voted, the host can select **Reveal votes**. Use the individual scores and tally to discuss differences. A reconnect counts as a new participant; a departure removes that person's score from the tally.
@@ -36,7 +38,7 @@ To invite others, open the hosted page, enter a display name and role, then sele
 
 | Path | Contents |
 |---|---|
-| `index.html` | Standalone room page with inline styles, artwork and WebSocket client |
+| `index.html` | Standalone room page with inline styles, artwork, Vegas poker table and WebSocket client |
 | `docs/` | Project documentation, including the [API contract](docs/api-contract.md) |
 | `.agents/skills/` | Agent skills |
 | `AGENTS.md` | Instructions for AI agents working in this repository |
