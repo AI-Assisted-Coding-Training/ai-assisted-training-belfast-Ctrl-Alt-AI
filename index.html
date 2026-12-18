@@ -160,7 +160,15 @@
     #vote-cards { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
     #vote-cards button { min-width: 3rem; background: #261425; color: var(--gold); }
     #vote-cards button[aria-pressed="true"] { background: var(--gold); color: #100b18; }
-    #record-form, #recorded-results { margin-top: 1.5rem; }
+    #record-form, #recorded-results, #chip-standings { margin-top: 1.5rem; }
+    #standings { list-style: none; padding: 0; }
+    #standings li { display: grid; grid-template-columns: 1fr auto; gap: .2rem .75rem; margin-bottom: .5rem; }
+    .stack {
+      grid-column: 1 / -1;
+      height: .5rem;
+      border-radius: 999px;
+      background: repeating-linear-gradient(90deg, var(--gold) 0 .6rem, var(--pink) .6rem .7rem);
+    }
     #final-cards { display: flex; flex-wrap: wrap; gap: .5rem; }
     #final-cards label { display: inline-flex; gap: .3rem; align-items: center; }
     #final-cards input { width: auto; }
@@ -387,6 +395,16 @@
         <textarea id="results-summary" rows="6" readonly></textarea>
         <button id="copy-results" type="button">Copy results</button>
         <p id="copy-results-status" role="status"></p>
+      </section>
+
+      <section id="chip-standings" aria-labelledby="standings-heading" hidden>
+        <h3 id="standings-heading">Chip standings</h3>
+        <p id="standings-help">Visible only in this tab. Each recorded ticket splits 100 chips equally among voters who exactly matched the final estimate. Players are tracked by room entry, so someone who rejoins starts a new stack. Screen-share these standings or post the copied summary in the workshop channel.</p>
+        <ul id="standings" aria-describedby="standings-help"></ul>
+        <label for="standings-summary">Standings summary</label>
+        <textarea id="standings-summary" rows="6" readonly></textarea>
+        <button id="copy-standings" type="button">Copy standings</button>
+        <p id="copy-standings-status" role="status"></p>
       </section>
     </section>
 
@@ -693,6 +711,64 @@
     }));
     // Results stay in this tab's memory for the current session only and are never sent to the room.
     const recordedTickets = new Map();
+    const chipPot = 100;
+    const chipStandings = document.querySelector('#chip-standings');
+    const standingsList = document.querySelector('#standings');
+    const standingsSummary = document.querySelector('#standings-summary');
+    const copyStandingsStatus = document.querySelector('#copy-standings-status');
+    // Revealed votes are kept until the next round, so a voter who leaves before scoring still counts.
+    let revealedVotes = new Map();
+    // Keyed by room participant ID, never display name: a rejoin is a new entry with its own stack.
+    const players = new Map();
+    const ticketAwards = new Map();
+    const formatChips = (chips) => String(Math.round(chips * 100) / 100);
+
+    function playerLabels() {
+      const names = new Map();
+      for (const name of players.values()) names.set(name, (names.get(name) ?? 0) + 1);
+      const duplicates = new Map();
+      return new Map([...players].map(([id, name]) => {
+        if (names.get(name) === 1) return [id, name];
+        const number = (duplicates.get(name) ?? 0) + 1;
+        duplicates.set(name, number);
+        return [id, `${name} #${number}`];
+      }));
+    }
+
+    function renderStandings() {
+      const totals = new Map([...players.keys()].map((id) => [id, 0]));
+      for (const award of ticketAwards.values()) {
+        for (const [id, chips] of award) totals.set(id, totals.get(id) + chips);
+      }
+      const rows = [...playerLabels()].map(([id, label]) => ({ label, total: Math.round(totals.get(id) * 100) / 100 }))
+        .sort((a, b) => b.total - a.total);
+      const top = rows[0]?.total || 1;
+      let rank = 0;
+      rows.forEach((row, index) => {
+        if (index === 0 || row.total !== rows[index - 1].total) rank = index + 1;
+        row.rank = rank;
+      });
+
+      standingsList.replaceChildren(...rows.map(({ rank, label, total }) => {
+        const item = document.createElement('li');
+        const name = document.createElement('span');
+        const chips = document.createElement('span');
+        const stack = document.createElement('span');
+        name.textContent = `${rank}. ${label}`;
+        chips.textContent = `${formatChips(total)} chips`;
+        stack.className = 'stack';
+        stack.setAttribute('aria-hidden', 'true');
+        stack.style.width = `${total / top * 100}%`;
+        item.append(name, chips, stack);
+        return item;
+      }));
+      standingsSummary.value = [
+        `Chip standings after ${ticketAwards.size} ${ticketAwards.size === 1 ? 'ticket' : 'tickets'}`,
+        ...rows.map(({ rank, label, total }) => `${rank}. ${label}: ${formatChips(total)} chips`),
+      ].join('\n');
+      chipStandings.hidden = false;
+      copyStandingsStatus.textContent = '';
+    }
     const startUrl = new URL(window.location.href);
     const roomParams = startUrl.searchParams.getAll('room');
     let roomId = roomParams[0];
@@ -750,9 +826,35 @@
       ].filter(Boolean).join('\n')).join('\n\n');
       recordedResults.hidden = false;
       copyResultsStatus.textContent = '';
+
+      const matched = [...revealedVotes].filter(([, { vote }]) => vote === estimate);
+      const share = chipPot / matched.length;
+      const rescored = ticketAwards.has(key);
+      for (const [id, { name }] of revealedVotes) {
+        if (!players.has(id)) players.set(id, name);
+      }
+      ticketAwards.set(key, new Map(matched.map(([id]) => [id, share])));
+      renderStandings();
+      const labels = playerLabels();
+      const chipNote = matched.length ?
+        `${formatChips(share)} chips ${matched.length > 1 ? 'each ' : ''}to ` +
+          `${matched.map(([id]) => labels.get(id)).join(', ')}.` :
+        'No chips awarded because nobody matched.';
+
       recordStatus.textContent = `${updated ? 'Updated' : 'Recorded'} ${ticket}: ${estimate}. ` +
+        `${chipNote}${rescored ? ' This replaces the ticket\'s earlier chip award.' : ''} ` +
         'Confirm the agreed score with participants aloud or in workshop chat before starting the next round, ' +
         'then share the copied summary separately.';
+    });
+
+    document.querySelector('#copy-standings').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(standingsSummary.value);
+        copyStandingsStatus.textContent = 'Standings copied.';
+      } catch {
+        standingsSummary.select();
+        copyStandingsStatus.textContent = 'Could not copy automatically. Copy the selected standings.';
+      }
     });
 
     document.querySelector('#copy-results').addEventListener('click', async () => {
@@ -813,6 +915,8 @@
       let previousSelection;
       let pendingAction;
       let revealedAt = -Infinity;
+      // A rejoin may land in a different round, so earlier captured votes no longer apply.
+      revealedVotes = new Map();
 
       function fail(message) {
         if (failed) return;
@@ -981,6 +1085,14 @@
             }
           }
           snapshot = message;
+          if (!revealed) {
+            revealedVotes = new Map();
+          } else {
+            for (const [id, vote] of Object.entries(votes)) {
+              const name = users.find((user) => user.id === id)?.name;
+              if (name !== undefined && !revealedVotes.has(id)) revealedVotes.set(id, { name, vote });
+            }
+          }
           renderRound();
           for (const user of users) {
             if (user.hasVoted && previousVotes?.get(user.id) === false) flyChip(user.id);
